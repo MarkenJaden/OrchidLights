@@ -28,6 +28,7 @@ import { TareaIA, useIA } from './ia'
 import { Icon } from './icons'
 import { Palettes } from './paletas'
 import { PilotRule, PilotTable } from './piloto'
+import { QuickShowModal } from './quickshow'
 import { ShowTimeline } from './show'
 import { Slider } from './slider'
 import { Sheet, dialogo } from './ui'
@@ -95,6 +96,7 @@ export function Functions({
      here are to find one and run or edit it, so the form waits in a sheet. */
   const [creating, setCreating] = useState(false)
   const [piloting, setPiloting] = useState(false)
+  const [quickShow, setQuickShow] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
@@ -189,10 +191,24 @@ export function Functions({
               {pilot.rules.length > 0 ? ` (${pilot.rules.length})` : ''}
             </button>
           )}
+          {fixtures.length > 0 && (
+            <button type="button" onClick={() => setQuickShow(true)}>
+              {t('Quick Show')}
+            </button>
+          )}
           <button type="button" className="primary" onClick={() => setCreating(true)}>
             <Icon name="plus" size={18} /> {t('Nueva función')}
           </button>
         </div>
+
+        {quickShow && (
+          <QuickShowModal
+            fixtures={fixtures}
+            vcRoot={null}
+            onGenerated={onChanged}
+            onClose={() => setQuickShow(false)}
+          />
+        )}
 
         {piloting && pilot && (
           <PilotTable

@@ -6219,3 +6219,32 @@ textarea::placeholder {
 .colorsource-table-wrap input[type="number"] {
   width: 4.5rem;
 }
+
+/* ---- Compact I/O pill & Live cue glow polish ------------------------------- */
+
+.showbar button.io-pill {
+  font-size: var(--font-caption);
+  font-weight: 600;
+  color: var(--label-2);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+
+.showbar button.io-pill[data-empty="true"] {
+  border-color: color-mix(in srgb, var(--armed) 55%, var(--border));
+  color: var(--armed);
+}
+
+.palette button.tb-quickshow {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.widget.button[data-running="true"] {
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tint, var(--live)) 38%, transparent);
+}
+
+.widget.button:not(.arranging):hover {
+  border-color: color-mix(in srgb, var(--tint, var(--accent)) 60%, var(--border));
+}

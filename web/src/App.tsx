@@ -37,6 +37,7 @@ import {
   type MidiLearnTarget,
   MidiMappingBar,
   isMidiMappable,
+  isMidiPlugin,
   midiBadgeText,
 } from './midi'
 import { Montaje } from './montaje'
@@ -44,6 +45,7 @@ import { Nav } from './nav'
 import { PilotDock } from './piloto'
 import { Plan } from './plan'
 import { type MenuExtra, ProjectMenu } from './proyecto'
+import { QuickShowModal } from './quickshow'
 import { splitHeading, toSections } from './sections'
 import { Setup } from './setup'
 import {
@@ -184,6 +186,8 @@ export function App() {
   const [selected, setSelected] = useState<number | null>(null)
   const [midiGmArmed, setMidiGmArmed] = useState(false)
   const [midiWizardOpen, setMidiWizardOpen] = useState(false)
+  const [quickShowOpen, setQuickShowOpen] = useState(false)
+  const [ioSummary, setIoSummary] = useState<{ dmx: number; midi: number } | null>(null)
   const [fixtures, setFixtures] = useState<FixtureState[]>([])
   /* What show is loaded and whether it has unsaved edits. A daemon can hold
      several over an evening, and "which one is up" is not a question anybody
@@ -516,6 +520,15 @@ export function App() {
       .layout()
       .then((l) => setLayout(storedRows(l)))
       .catch(() => setLayout(null))
+    api
+      .universes()
+      .then((list) => {
+        if (!Array.isArray(list)) return
+        const dmx = list.filter((u) => u.outputs.length > 0).length
+        const midi = list.filter((u) => u.input && isMidiPlugin(u.input.plugin)).length
+        setIoSummary({ dmx, midi })
+      })
+      .catch(() => setIoSummary(null))
 
     return () => feed.close()
 
@@ -1462,6 +1475,17 @@ export function App() {
           </div>
 
           <div className="tb-group tb-live">
+            {!operator && !kiosk && access.io && ioSummary !== null && (
+              <button
+                type="button"
+                className="io-pill num"
+                data-empty={ioSummary.dmx === 0 && ioSummary.midi === 0}
+                title={t('DMX & MIDI status — click to configure MIDI controllers')}
+                onClick={() => setMidiWizardOpen(true)}
+              >
+                DMX {ioSummary.dmx} · MIDI {ioSummary.midi}
+              </button>
+            )}
             {!operator && !kiosk && access.vcEditing && (
               <button
                 type="button"
@@ -1703,6 +1727,11 @@ export function App() {
                 + {t(c.label)}
               </button>
             ))}
+            {fixtures.length > 0 && (
+              <button type="button" className="tb-quickshow" onClick={() => setQuickShowOpen(true)}>
+                {t('Quick Show')}
+              </button>
+            )}
           </nav>
         )}
 
@@ -1926,8 +1955,30 @@ export function App() {
 
             {midiWizardOpen && (
               <MidiDeviceWizard
-                onPatched={() => void refresh()}
+                onPatched={() => {
+                  void refresh()
+                  api
+                    .universes()
+                    .then((list) => {
+                      if (!Array.isArray(list)) return
+                      const dmx = list.filter((u) => u.outputs.length > 0).length
+                      const midi = list.filter(
+                        (u) => u.input && isMidiPlugin(u.input.plugin),
+                      ).length
+                      setIoSummary({ dmx, midi })
+                    })
+                    .catch(() => undefined)
+                }}
                 onClose={() => setMidiWizardOpen(false)}
+              />
+            )}
+
+            {quickShowOpen && (
+              <QuickShowModal
+                fixtures={fixtures}
+                vcRoot={vc}
+                onGenerated={() => void Promise.all([refresh(), reloadFunctions()])}
+                onClose={() => setQuickShowOpen(false)}
               />
             )}
           </div>
