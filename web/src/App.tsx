@@ -32,6 +32,13 @@ import { type Connection, Live } from './live'
 import { BpmDock, GrandMasterDock, StopAll } from './maestro'
 import { MatrixWidget } from './matrix'
 import { Mesa } from './mesa'
+import {
+  MidiDeviceWizard,
+  type MidiLearnTarget,
+  MidiMappingBar,
+  isMidiMappable,
+  midiBadgeText,
+} from './midi'
 import { Montaje } from './montaje'
 import { Nav } from './nav'
 import { PilotDock } from './piloto'
@@ -77,7 +84,7 @@ function storedRows(l: { pages: { id: number; rows: number[][] }[] }): LayoutRow
  * are. They are exclusive on purpose: in arrange mode a tap must never also
  * press the button it is moving, and the same goes for editing it.
  */
-type Mode = 'run' | 'arrange' | 'edit'
+type Mode = 'run' | 'arrange' | 'edit' | 'midi'
 
 /**
  * Which half of the application is on screen.
@@ -175,6 +182,8 @@ export function App() {
   const [ghost, setGhost] = useState<{ x: number; y: number; label: string } | null>(null)
   const [dirty, setDirty] = useState(false)
   const [selected, setSelected] = useState<number | null>(null)
+  const [midiGmArmed, setMidiGmArmed] = useState(false)
+  const [midiWizardOpen, setMidiWizardOpen] = useState(false)
   const [fixtures, setFixtures] = useState<FixtureState[]>([])
   /* What show is loaded and whether it has unsaved edits. A daemon can hold
      several over an evening, and "which one is up" is not a question anybody
@@ -840,7 +849,7 @@ export function App() {
   /* Escape puts it back. A drag with no way out is a drag people are afraid to
      start. */
   useEffect(() => {
-    if (dragging === null && selected === null) return
+    if (dragging === null && selected === null && !midiGmArmed) return
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
@@ -848,11 +857,12 @@ export function App() {
       setDropAt(null)
       setGhost(null)
       setSelected(null)
+      setMidiGmArmed(false)
     }
 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [dragging, selected])
+  }, [dragging, selected, midiGmArmed])
 
   const persist = useCallback(async () => {
     /* Only an arrangement someone actually made. Saving the derived grouping
@@ -1033,13 +1043,20 @@ export function App() {
     return find(vc)
   }, [selected, vc])
 
+  const editWidgetById = useCallback(
+    async (id: number, patch: WidgetPatch) => {
+      await api.editWidget(id, patch)
+      await refresh()
+    },
+    [refresh],
+  )
+
   const editWidget = useCallback(
     async (patch: WidgetPatch) => {
       if (selected === null) return
-      await api.editWidget(selected, patch)
-      await refresh()
+      await editWidgetById(selected, patch)
     },
-    [selected, refresh],
+    [selected, editWidgetById],
   )
 
   const deleteWidget = useCallback(async () => {
@@ -1193,6 +1210,7 @@ export function App() {
     setView(target)
     setMode('run')
     setSelected(null)
+    setMidiGmArmed(false)
   }
 
   /* The console's one mode control: shown where the daemon would honour it. */
@@ -1329,10 +1347,19 @@ export function App() {
                       title: t('Cambiar lo que hace cada widget'),
                       disabled: !access.vcEditing,
                     },
+                    {
+                      value: 'midi',
+                      label: 'MIDI',
+                      title: t('Daslight-style MIDI Learn mode for buttons, sliders & speed dials'),
+                      disabled: !access.vcEditing,
+                    },
                   ]}
                   onChange={(next) => {
                     setMode(next)
-                    if (next === 'run') setSelected(null)
+                    if (next === 'run') {
+                      setSelected(null)
+                      setMidiGmArmed(false)
+                    }
                   }}
                 />
               )}
@@ -1435,11 +1462,40 @@ export function App() {
           </div>
 
           <div className="tb-group tb-live">
+            {!operator && !kiosk && access.vcEditing && (
+              <button
+                type="button"
+                className="tb-midi"
+                data-active={view === 'console' && mode === 'midi'}
+                aria-pressed={view === 'console' && mode === 'midi'}
+                title={t('Toggle MIDI Learn mode (map buttons, faders & Launchpad LEDs)')}
+                onClick={() => {
+                  if (view === 'console' && mode === 'midi') {
+                    setMode('run')
+                    setSelected(null)
+                    setMidiGmArmed(false)
+                  } else {
+                    setView('console')
+                    setMode('midi')
+                    setSelected(null)
+                    setMidiGmArmed(false)
+                  }
+                }}
+              >
+                MIDI
+              </button>
+            )}
             <GrandMasterDock
               state={grandMaster}
               learning={lastInput}
               onState={setGrandMaster}
               onError={setToast}
+              midiMode={view === 'console' && mode === 'midi'}
+              midiArmed={midiGmArmed}
+              onMidiArm={() => {
+                setSelected(null)
+                setMidiGmArmed((current) => !current)
+              }}
             />
             <button
               type="button"
@@ -1629,7 +1685,7 @@ export function App() {
          Both non-run modes change what a tap does, and a screen that changes
          under your finger without saying so is a screen you learn by making
          mistakes on. One sentence costs nothing and removes the whole class. */}
-        {view === 'console' && mode !== 'run' && (
+        {view === 'console' && mode !== 'run' && mode !== 'midi' && (
           <p className="modehint">
             {mode === 'arrange'
               ? t(
@@ -1770,9 +1826,10 @@ export function App() {
                interface with a selection has this, and its absence is only
                noticed as a nagging sense that something is stuck open. */
               onPointerDown={(event) => {
-                if (mode !== 'edit') return
+                if (mode !== 'edit' && mode !== 'midi') return
                 if ((event.target as HTMLElement).closest('.widget') !== null) return
                 setSelected(null)
+                setMidiGmArmed(false)
               }}
             >
               {error && <p className="empty">{error}</p>}
@@ -1810,9 +1867,13 @@ export function App() {
                   onDragMove={dragMove}
                   onDragEnd={dragEnd}
                   onDrop={drop}
-                  selecting={mode === 'edit'}
+                  selecting={mode === 'edit' || mode === 'midi'}
+                  midiMode={mode === 'midi'}
                   selected={selected}
-                  onSelect={setSelected}
+                  onSelect={(id) => {
+                    setMidiGmArmed(false)
+                    setSelected(id)
+                  }}
                   levelsOpen={levelsOpen}
                   onLevelsOpen={setLevelsOpen}
                 />
@@ -1832,6 +1893,41 @@ export function App() {
                 onApply={editWidget}
                 onDelete={deleteWidget}
                 onClose={() => setSelected(null)}
+              />
+            )}
+
+            {mode === 'midi' && (
+              <MidiMappingBar
+                target={
+                  (midiGmArmed && grandMaster
+                    ? { kind: 'grandmaster', state: grandMaster }
+                    : selectedWidget && isMidiMappable(selectedWidget)
+                      ? { kind: 'widget', widget: selectedWidget }
+                      : null) satisfies MidiLearnTarget
+                }
+                learning={lastInput}
+                onEditWidget={editWidgetById}
+                onEditGrandMaster={async (patch) => {
+                  const next = await api.setGrandMaster(patch)
+                  setGrandMaster(next)
+                }}
+                onClearSelection={() => {
+                  setSelected(null)
+                  setMidiGmArmed(false)
+                }}
+                onOpenWizard={() => setMidiWizardOpen(true)}
+                onExit={() => {
+                  setMode('run')
+                  setSelected(null)
+                  setMidiGmArmed(false)
+                }}
+              />
+            )}
+
+            {midiWizardOpen && (
+              <MidiDeviceWizard
+                onPatched={() => void refresh()}
+                onClose={() => setMidiWizardOpen(false)}
               />
             )}
           </div>
@@ -1878,6 +1974,7 @@ function Surface({
   onDragEnd,
   onDrop,
   selecting,
+  midiMode = false,
   selected,
   onSelect,
   desk,
@@ -1911,6 +2008,7 @@ function Surface({
   onDragEnd: () => void
   onDrop: (rowIndex: number, beforeId: number | null) => void
   selecting: boolean
+  midiMode?: boolean
   selected: number | null
   onSelect: (id: number) => void
 }) {
@@ -1958,6 +2056,7 @@ function Surface({
         onDragMove={onDragMove}
         onDragEnd={onDragEnd}
         selecting={false}
+        midiMode={false}
         selected={false}
         onSelect={onSelect}
       />
@@ -2077,6 +2176,7 @@ function Surface({
                 onDragMove={onDragMove}
                 onDragEnd={onDragEnd}
                 selecting={selecting}
+                midiMode={midiMode}
                 selected={selected === child.id}
                 onSelect={onSelect}
               />
@@ -2157,6 +2257,7 @@ function Widget({
   onDragMove,
   onDragEnd,
   selecting,
+  midiMode = false,
   selected,
   onSelect,
 }: {
@@ -2185,6 +2286,7 @@ function Widget({
   onDragMove: (x: number, y: number, label: string) => void
   onDragEnd: () => void
   selecting: boolean
+  midiMode?: boolean
   selected: boolean
   onSelect: (id: number) => void
 }) {
@@ -2308,26 +2410,35 @@ function Widget({
     return <h2 className="section">{heading}</h2>
   }
 
-  // And while editing, a tap picks the widget rather than operating it. Same
+  // And while editing or MIDI mapping, a tap picks the widget rather than operating it. Same
   // rule, same reason: choosing what a button does must not also press it.
   if (selecting) {
+    const canMidi = !midiMode || isMidiMappable(widget)
+    const mapped = midiMode && (Boolean(widget.input) || (widget.speedInputs?.length ?? 0) > 0)
     return (
       <button
         type="button"
         className={`widget ${widget.type} arranging`}
         style={style}
         data-selected={selected}
+        data-midi-mode={midiMode === true ? 'true' : undefined}
+        data-midi-armed={midiMode && selected ? 'true' : undefined}
+        data-midi-mapped={midiMode && mapped ? 'true' : undefined}
         data-unidentified={widget.id === undefined}
         aria-pressed={selected}
-        disabled={widget.id === undefined}
-        onClick={() => widget.id !== undefined && onSelect(widget.id)}
+        disabled={widget.id === undefined || !canMidi}
+        onClick={() => widget.id !== undefined && canMidi && onSelect(widget.id)}
       >
         {/* One child, so the line break works: .widget is a flex container and
             a bare <br> between two text nodes never breaks anything. */}
         <span>
           {widget.caption || widget.type}
           <br />
-          <small>{widget.id === undefined ? t('sin identificador') : widget.type}</small>
+          {midiMode ? (
+            <small className="midi-badge">{canMidi ? midiBadgeText(widget) : widget.type}</small>
+          ) : (
+            <small>{widget.id === undefined ? t('sin identificador') : widget.type}</small>
+          )}
         </span>
       </button>
     )

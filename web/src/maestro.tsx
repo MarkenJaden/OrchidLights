@@ -33,12 +33,18 @@ export function GrandMasterDock({
   learning,
   onState,
   onError,
+  midiMode,
+  midiArmed,
+  onMidiArm,
 }: {
   state: GrandMasterState | null
   /** The last external control that moved, for learning the GM's binding. */
   learning: { universe: number; channel: number; value: number } | null
   onState: (state: GrandMasterState) => void
   onError: (message: string) => void
+  midiMode?: boolean
+  midiArmed?: boolean
+  onMidiArm?: () => void
 }) {
   const [open, setOpen] = useState(false)
   const [listening, setListening] = useState(false)
@@ -81,10 +87,23 @@ export function GrandMasterDock({
           state.channelMode === 'All' ? t('todos los canales') : t('intensidad')
         }`}
         aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => {
+          if (midiMode && onMidiArm) {
+            setOpen(false)
+            onMidiArm()
+          } else {
+            setOpen((current) => !current)
+          }
+        }}
         data-active={state.value < 255}
+        data-midi-armed={midiMode && midiArmed === true ? 'true' : undefined}
       >
         GM {percent}%
+        {midiMode && (
+          <span className="midi-badge-inline">
+            {state.input ? `U${state.input.universe}:Ch${state.input.channel}` : t('Unmapped')}
+          </span>
+        )}
       </button>
 
       {open && (

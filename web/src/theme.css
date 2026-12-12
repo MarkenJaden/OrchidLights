@@ -6053,3 +6053,154 @@ textarea::placeholder {
     outline: 2px dashed Highlight;
   }
 }
+
+/* ---- Daslight-style MIDI Learn & Feedback UI ------------------------------ */
+
+.showbar button.tb-midi {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--border);
+}
+
+.showbar button.tb-midi[data-active="true"] {
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  border-color: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.midi-dock {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-3);
+  transform: translateX(-50%);
+  z-index: 45;
+  width: min(760px, calc(100vw - 2 * var(--space-3)));
+  background: color-mix(in srgb, var(--surface) 94%, var(--bg));
+  backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-radius: var(--radius-m);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.midi-dock-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.midi-dock-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  font-size: var(--font-subhead);
+}
+
+.midi-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--font-caption);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.midi-armed-hint {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.midi-status-msg {
+  font-size: var(--font-caption);
+  color: var(--live);
+  font-weight: 600;
+}
+
+.midi-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.midi-led-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.midi-family-toggle,
+.midi-swatch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.midi-swatch {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 25%);
+  cursor: pointer;
+}
+
+.midi-swatch[aria-pressed="true"] {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: scale(1.12);
+}
+
+.widget[data-midi-mode="true"] {
+  border-style: dashed;
+}
+
+.widget[data-midi-mode="true"][data-midi-mapped="true"] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--live) 70%, var(--border));
+}
+
+.widget[data-midi-armed="true"],
+.gm-badge[data-midi-armed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.midi-badge,
+.midi-badge-inline {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--label-2);
+}
+
+.midi-badge-inline {
+  margin-top: 0;
+  margin-left: 0.35rem;
+}
+
+.widget[data-midi-mapped="true"] .midi-badge {
+  background: color-mix(in srgb, var(--live) 20%, var(--surface));
+  color: var(--live);
+}

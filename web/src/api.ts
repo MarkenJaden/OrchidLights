@@ -494,6 +494,16 @@ export interface WidgetPatch {
   }[]
   /** XY pad presets, replaced whole. */
   padPresets?: { type: string; name: string; x?: number; y?: number; function?: number }[]
+  /** Speed dial targets, timing, and tap/tempo external controls. */
+  speedTargets?: { functionId: number; fadeIn?: number; fadeOut?: number; duration?: number }[]
+  speedMs?: number
+  speedMin?: number
+  speedMax?: number
+  speedInputs?: {
+    control: 'tap' | 'multiply' | 'divide' | 'reset'
+    universe: number
+    channel: number
+  }[]
 }
 
 /** The show the daemon has open. */

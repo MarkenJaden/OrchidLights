@@ -514,6 +514,9 @@ signals:
     /** A multipage frame turned its page -- by any client or input. */
     void framePageChanged(quint32 widgetId, int page);
 
+    /** A console slider moved from the host/UI -- synced back to MIDI wings. */
+    void sliderMoved(quint32 widgetId, uchar value);
+
     /** An external control moved. Carried live because learning a binding means
      *  watching for the next thing the operator touches. */
     void inputSeen(quint32 universe, quint32 channel, uchar value);

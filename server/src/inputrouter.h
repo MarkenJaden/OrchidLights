@@ -67,6 +67,9 @@ public slots:
 
 private slots:
     void onInput(quint32 universe, quint32 channel, uchar value);
+    void syncButtons();
+    void onSliderMoved(quint32 widgetId, uchar value);
+    void onGrandMasterChanged();
 
 private:
     static quint64 keyOf(quint32 universe, quint32 channel);
@@ -87,6 +90,12 @@ private:
 
     /** (input universe << 32 | channel) -> the controls that input moves. */
     QHash<quint64, QList<Routed>> m_table;
+
+    /** Bound buttons and sliders indexed for bi-directional LED / motorized-fader sync. */
+    QList<VcWidget> m_buttons;
+    QHash<quint32, VcWidget> m_slidersById;
+    QHash<quint32, bool> m_buttonState;
+    bool m_routingInput = false;
 
     /** Last value seen per control, for edge detection. Buttons act on
      *  transitions (0 -> pressed, pressed -> 0), never on a fader sweeping

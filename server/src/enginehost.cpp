@@ -465,12 +465,14 @@ bool EngineHost::moveSlider(quint32 widgetId, uchar value)
         /* Attributes are fractions; the fader is 0-255. The engine clamps. */
         function->adjustAttribute(qreal(value) / qreal(UCHAR_MAX),
                                   adjust.value().second);
+        emit sliderMoved(widgetId, value);
         return true;
     }
 
     if (m_levels != nullptr && m_levels->knows(widgetId))
     {
         m_levels->setValue(widgetId, value);
+        emit sliderMoved(widgetId, value);
         return true;
     }
 

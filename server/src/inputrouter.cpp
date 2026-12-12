@@ -25,8 +25,19 @@
 #include "enginehost.h"
 #include "function.h"
 #include "inputoutputmap.h"
+#include "mastertimer.h"
 #include "vcpatch.h"
 #include "widgetactions.h"
+
+namespace
+{
+struct ScopeFlag
+{
+    bool &flag;
+    explicit ScopeFlag(bool &target) : flag(target) { flag = true; }
+    ~ScopeFlag() { flag = false; }
+};
+} // namespace
 
 InputRouter::InputRouter(EngineHost *engine, QObject *parent)
     : QObject(parent)
@@ -35,6 +46,28 @@ InputRouter::InputRouter(EngineHost *engine, QObject *parent)
     connect(engine, &EngineHost::inputSeen, this, &InputRouter::onInput);
     connect(engine, &EngineHost::consoleChanged, this, &InputRouter::rebuild);
     connect(engine, &EngineHost::projectReplaced, this, &InputRouter::rebuild);
+    connect(engine, &EngineHost::sliderMoved, this, &InputRouter::onSliderMoved);
+    connect(engine, &EngineHost::grandMasterChanged, this, &InputRouter::onGrandMasterChanged);
+
+    if (Doc *doc = engine->doc())
+    {
+        connect(doc->masterTimer(), &MasterTimer::functionListChanged,
+                this, &InputRouter::syncButtons, Qt::QueuedConnection);
+        connect(doc->inputOutputMap(), &InputOutputMap::blackoutChanged,
+                this, &InputRouter::syncButtons);
+
+        const auto watchFlashing = [this](Function *fn) {
+            connect(fn, qOverload<quint32, bool>(&Function::flashing),
+                    this, &InputRouter::syncButtons);
+        };
+        for (Function *fn : doc->functions())
+            watchFlashing(fn);
+        connect(doc, &Doc::functionAdded, this, [doc, watchFlashing](quint32 id) {
+            if (Function *fn = doc->function(id))
+                watchFlashing(fn);
+        });
+    }
+
     rebuild();
 }
 
@@ -54,6 +87,9 @@ int InputRouter::bindingCount() const
 void InputRouter::rebuild()
 {
     m_table.clear();
+    m_buttons.clear();
+    m_slidersById.clear();
+    m_buttonState.clear();
     m_gmBound = false;
 
     const VcPatch::GrandMasterSettings master =
@@ -107,6 +143,13 @@ void InputRouter::rebuild()
         {
             m_table[keyOf(widget->inputUniverse, widget->inputChannel)]
                 .append({*widget, Routed::Main});
+            if (widget->hasId)
+            {
+                if (widget->type == QStringLiteral("button"))
+                    m_buttons.append(*widget);
+                else
+                    m_slidersById.insert(widget->id, *widget);
+            }
         }
         else
         {
@@ -120,10 +163,13 @@ void InputRouter::rebuild()
                        << widget->inputChannel << ")";
         }
     }
+
+    syncButtons();
 }
 
 void InputRouter::onInput(quint32 universe, quint32 channel, uchar value)
 {
+    const ScopeFlag routing(m_routingInput);
     const quint64 key = keyOf(universe, channel);
     const uchar last = m_lastValue.value(key, 0);
     m_lastValue.insert(key, value);
@@ -189,9 +235,78 @@ void InputRouter::onInput(quint32 universe, quint32 channel, uchar value)
            feedback line looped back into the input must not become a
            conversation. */
         const bool on = result == 1;
+        if (widget.hasId)
+            m_buttonState.insert(widget.id, on);
         const uchar echo = on ? widget.feedbackUpper : widget.feedbackLower;
         if (echo != value)
             sendFeedback(widget, on);
+    }
+}
+
+void InputRouter::syncButtons()
+{
+    Doc *doc = m_engine->doc();
+    if (doc == nullptr)
+        return;
+
+    InputOutputMap *map = doc->inputOutputMap();
+    for (const VcWidget &widget : m_buttons)
+    {
+        bool on = false;
+        if (widget.action == QStringLiteral("Blackout"))
+        {
+            on = map->blackout();
+        }
+        else if (widget.action == QStringLiteral("StopAll"))
+        {
+            on = false;
+        }
+        else if (widget.hasFunction)
+        {
+            if (widget.action == QStringLiteral("Override"))
+                on = m_engine->isOverrideLatched(widget.functionId);
+            else if (Function *fn = doc->function(widget.functionId))
+                on = fn->isRunning() || fn->flashing();
+        }
+
+        if (m_buttonState.contains(widget.id) && m_buttonState.value(widget.id) == on)
+            continue;
+        m_buttonState.insert(widget.id, on);
+        sendFeedback(widget, on);
+    }
+}
+
+void InputRouter::onSliderMoved(quint32 widgetId, uchar value)
+{
+    if (m_routingInput)
+        return;
+    const auto found = m_slidersById.constFind(widgetId);
+    if (found == m_slidersById.constEnd())
+        return;
+    m_engine->doc()->inputOutputMap()->sendFeedBack(
+        found.value().inputUniverse, found.value().inputChannel, value, QVariant());
+}
+
+void InputRouter::onGrandMasterChanged()
+{
+    if (m_routingInput)
+        return;
+    Doc *doc = m_engine->doc();
+    if (doc == nullptr)
+        return;
+
+    const uchar value = doc->inputOutputMap()->grandMasterValue();
+    if (m_gmBound)
+    {
+        doc->inputOutputMap()->sendFeedBack(m_gmUniverse, m_gmChannel, value, QVariant());
+    }
+    for (auto it = m_slidersById.constBegin(); it != m_slidersById.constEnd(); ++it)
+    {
+        if (it.value().sliderMode == QStringLiteral("grandmaster"))
+        {
+            doc->inputOutputMap()->sendFeedBack(
+                it.value().inputUniverse, it.value().inputChannel, value, QVariant());
+        }
     }
 }
 

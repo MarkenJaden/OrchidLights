@@ -118,6 +118,11 @@ export interface VcWidget {
   value?: number
   controllable?: boolean
   speedTargets?: { functionId: number; fadeIn: number; fadeOut: number; duration: number }[]
+  speedInputs?: {
+    control: 'tap' | 'multiply' | 'divide' | 'reset'
+    universe: number
+    channel: number
+  }[]
   speedMs?: number
   speedMin?: number
   speedMax?: number
