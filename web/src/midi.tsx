@@ -146,6 +146,48 @@ export function isMidiPlugin(pluginName: string): boolean {
   return /midi/i.test(pluginName)
 }
 
+function normalizeMidiPortName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\bmidi\s*(in|out)\s*\d*\b/g, 'midiport')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+/**
+ * Matches a MIDI feedback output port to a MIDI input port (handling both exact matches
+ * like "BCF2000" and Windows split names like "MIDIIN2 (LPMiniMK3 MIDI)" / "MIDIOUT2 (LPMiniMK3 MIDI)").
+ */
+export function matchFeedbackLine(
+  inputLine: string,
+  feedbackOptions: { plugin: string; line: string }[],
+): { plugin: string; line: string } | undefined {
+  const exact = feedbackOptions.find((out) => isMidiPlugin(out.plugin) && out.line === inputLine)
+  if (exact) return exact
+  const needle = normalizeMidiPortName(inputLine)
+  if (!needle) return undefined
+  return feedbackOptions.find(
+    (out) => isMidiPlugin(out.plugin) && normalizeMidiPortName(out.line) === needle,
+  )
+}
+
+/**
+ * Picks which universe a MIDI input port belongs on so multiple controllers (e.g. BCF2000 +
+ * Launchpad Mini) each get their own input+feedback universe without overwriting each other.
+ */
+export function pickTargetUniverseForMidiLine(
+  universes: UniverseState[],
+  line: string,
+): 'new' | number {
+  const alreadySame = universes.find((u) => u.input?.line === line)
+  if (alreadySame) return alreadySame.id
+
+  const emptyUni = universes.find((u) => !u.input && u.outputs.length === 0)
+  if (emptyUni) return emptyUni.id
+
+  return 'new'
+}
+
 /**
  * Floating MIDI Learn bar at the bottom of the Console (Daslight 5-style).
  * Arms any clicked button, slider, speed dial, or Grand Master and binds on the next MIDI message.
@@ -457,17 +499,18 @@ export function MidiDeviceWizard({
         setUniverses(uniRes)
 
         const midiInputs: DetectedMidiLine[] = []
+        const feedbackOptions = ioRes.outputPlugins.flatMap((plugin) =>
+          plugin.lines.map((line) => ({ plugin: plugin.name, line })),
+        )
         for (const p of ioRes.inputPlugins) {
           if (!isMidiPlugin(p.name)) continue
           for (const line of p.lines) {
-            const matchingOut = ioRes.outputPlugins.find(
-              (op) => isMidiPlugin(op.name) && op.lines.includes(line),
-            )
+            const matchingOut = matchFeedbackLine(line, feedbackOptions)
             midiInputs.push({
               plugin: p.name,
               line,
-              feedbackPlugin: matchingOut?.name ?? p.name,
-              feedbackLine: matchingOut ? line : '',
+              feedbackPlugin: matchingOut?.plugin ?? p.name,
+              feedbackLine: matchingOut?.line ?? '',
               suggestedProfile: suggestProfileForLine(line, ioRes.inputProfiles),
               label: `${p.name} · ${line}`,
             })
@@ -482,14 +525,11 @@ export function MidiDeviceWizard({
             first.feedbackLine ? `${first.feedbackPlugin}\u0000${first.feedbackLine}` : '',
           )
           setSelectedProfile(first.suggestedProfile)
+          setTargetUniverse(pickTargetUniverseForMidiLine(uniRes, first.line))
+        } else {
+          const emptyUni = uniRes.find((u) => !u.input && u.outputs.length === 0)
+          setTargetUniverse(emptyUni ? emptyUni.id : 'new')
         }
-
-        /* Prefer an already patched MIDI input universe if one exists, otherwise an empty universe, else create one. */
-        const existingMidi = uniRes.find((u) => u.input && isMidiPlugin(u.input.plugin))
-        const emptyUni = uniRes.find((u) => !u.input && u.outputs.length === 0)
-        if (existingMidi) setTargetUniverse(existingMidi.id)
-        else if (emptyUni) setTargetUniverse(emptyUni.id)
-        else setTargetUniverse('new')
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
   }
@@ -546,6 +586,64 @@ export function MidiDeviceWizard({
   const highlightedDevices = midiInputOptions.filter((opt) =>
     /bcf\s*2000|launchpad|midi/i.test(`${opt.plugin} ${opt.line}`),
   )
+  const patchedMidiUniverses = universes.filter((u) => u.input && isMidiPlugin(u.input.plugin))
+
+  const autoPatchAll = async () => {
+    if (highlightedDevices.length === 0) return
+    setBusy(true)
+    setError(null)
+    setDoneMsg(null)
+    try {
+      let currentUniverses = [...universes]
+      const configured: string[] = []
+      for (const dev of highlightedDevices) {
+        const target = pickTargetUniverseForMidiLine(currentUniverses, dev.line)
+        let universeId: number
+        if (target === 'new') {
+          const created = await api.addUniverse(`MIDI: ${dev.line}`)
+          universeId = created.id
+          currentUniverses.push({
+            id: universeId,
+            name: `MIDI: ${dev.line}`,
+            outputs: [],
+            passthrough: false,
+            patched: false,
+          })
+        } else {
+          universeId = target
+        }
+
+        const profile = suggestProfileForLine(dev.line, io?.inputProfiles ?? [])
+        const matchedOut = matchFeedbackLine(dev.line, midiFeedbackOptions)
+        await api.patchUniverse(universeId, {
+          input: {
+            plugin: dev.plugin,
+            line: dev.line,
+            ...(profile ? { profile } : {}),
+          },
+          ...(matchedOut ? { feedback: { plugin: matchedOut.plugin, line: matchedOut.line } } : {}),
+        })
+
+        currentUniverses = currentUniverses.map((u) =>
+          u.id === universeId
+            ? {
+                ...u,
+                input: { plugin: dev.plugin, line: dev.line, profile: profile || 'None' },
+                ...(matchedOut ? { feedback: matchedOut } : {}),
+              }
+            : u,
+        )
+        configured.push(`U${universeId}: ${dev.line}`)
+      }
+      setDoneMsg(`${t('Configured')} ${configured.join(' · ')}`)
+      onPatched()
+      load()
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <Sheet label={t('MIDI Controller Setup')} size="m" onClose={onClose}>
@@ -558,7 +656,7 @@ export function MidiDeviceWizard({
 
       <p className="hint">
         {t(
-          'Connects your MIDI hardware input, selects the controller profile (BCF2000, Launchpad Mini MK3, etc.), and enables bi-directional LED & motorized-fader feedback.',
+          'Each MIDI controller (e.g. BCF2000 + Launchpad Mini) uses its own input+feedback universe so both receive independent LED and motorized-fader feedback.',
         )}
       </p>
 
@@ -569,14 +667,36 @@ export function MidiDeviceWizard({
       )}
       {doneMsg && <output className="notice">{doneMsg}</output>}
 
+      {patchedMidiUniverses.length > 0 && (
+        <div className="midi-patched-list">
+          <span className="hint">{t('Active MIDI Controllers')}:</span>
+          <ul>
+            {patchedMidiUniverses.map((u) => (
+              <li key={u.id}>
+                <strong>
+                  U{u.id} · {u.input?.line}
+                </strong>
+                {u.input?.profile && u.input.profile !== 'None' ? ` (${u.input.profile})` : ''}
+                {' · '}
+                {u.feedback ? (
+                  <span>
+                    {t('Feedback')}: {u.feedback.line}
+                  </span>
+                ) : (
+                  <span className="editor-error">{t('No feedback port!')}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {highlightedDevices.length > 0 && (
         <div className="fields">
           {highlightedDevices.map((dev) => {
             const key = `${dev.plugin}\u0000${dev.line}`
             const suggested = suggestProfileForLine(dev.line, io?.inputProfiles ?? [])
-            const matchedOut = midiFeedbackOptions.find(
-              (out) => isMidiPlugin(out.plugin) && out.line === dev.line,
-            )
+            const matchedOut = matchFeedbackLine(dev.line, midiFeedbackOptions)
             return (
               <button
                 key={key}
@@ -588,6 +708,7 @@ export function MidiDeviceWizard({
                   setSelectedFeedback(
                     matchedOut ? `${matchedOut.plugin}\u0000${matchedOut.line}` : '',
                   )
+                  setTargetUniverse(pickTargetUniverseForMidiLine(universes, dev.line))
                 }}
               >
                 {dev.line}
@@ -595,6 +716,16 @@ export function MidiDeviceWizard({
               </button>
             )
           })}
+          {highlightedDevices.length > 1 && (
+            <button
+              type="button"
+              className="primary"
+              disabled={busy}
+              onClick={() => void autoPatchAll()}
+            >
+              {t('Auto-Patch All MIDI Devices')} ({highlightedDevices.length})
+            </button>
+          )}
         </div>
       )}
 
@@ -609,10 +740,9 @@ export function MidiDeviceWizard({
               const [, line = ''] = val.split('\u0000')
               const suggested = suggestProfileForLine(line, io?.inputProfiles ?? [])
               if (suggested) setSelectedProfile(suggested)
-              const matchedOut = midiFeedbackOptions.find(
-                (out) => isMidiPlugin(out.plugin) && out.line === line,
-              )
+              const matchedOut = matchFeedbackLine(line, midiFeedbackOptions)
               if (matchedOut) setSelectedFeedback(`${matchedOut.plugin}\u0000${matchedOut.line}`)
+              if (line) setTargetUniverse(pickTargetUniverseForMidiLine(universes, line))
             }}
           >
             <option value="">{t('(select MIDI input…)')}</option>

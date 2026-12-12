@@ -3,8 +3,10 @@ import {
   LAUNCHPAD_MK1_COLORS,
   LAUNCHPAD_RGB_COLORS,
   isMidiMappable,
+  matchFeedbackLine,
   midiBadgeText,
   nearestLaunchpadColor,
+  pickTargetUniverseForMidiLine,
   suggestProfileForLine,
 } from './midi'
 
@@ -62,5 +64,46 @@ describe('MIDI device and badge helpers', () => {
     ).toBe('Tap U1:Ch19')
     expect(isMidiMappable({ type: 'label', id: 3, geometry: geo })).toBe(false)
     expect(isMidiMappable({ type: 'slider', id: 4, geometry: geo })).toBe(true)
+  })
+
+  it('assigns separate universes for simultaneous BCF2000 + Launchpad controllers', () => {
+    const universes = [
+      {
+        id: 1,
+        name: 'DMX Out',
+        outputs: [{ plugin: 'ArtNet', output: '127.0.0.1' }],
+        passthrough: false,
+        patched: true,
+      },
+      {
+        id: 2,
+        name: 'MIDI: BCF2000',
+        outputs: [],
+        input: { plugin: 'MIDI', line: 'BCF2000 Port 1', profile: 'Behringer BCF2000' },
+        feedback: { plugin: 'MIDI', line: 'BCF2000 Port 1' },
+        passthrough: false,
+        patched: true,
+      },
+      { id: 3, name: 'Universe 3', outputs: [], passthrough: false, patched: false },
+    ]
+    expect(pickTargetUniverseForMidiLine(universes, 'BCF2000 Port 1')).toBe(2)
+    expect(pickTargetUniverseForMidiLine(universes, 'LPMiniMK3 MIDI')).toBe(3)
+    expect(
+      pickTargetUniverseForMidiLine(
+        universes.filter((u) => u.id !== 3),
+        'LPMiniMK3 MIDI',
+      ),
+    ).toBe('new')
+  })
+
+  it('pairs Windows MIDIIN/MIDIOUT split names to matching feedback port', () => {
+    const outs = [
+      { plugin: 'MIDI', line: 'BCF2000 Port 1' },
+      { plugin: 'MIDI', line: 'MIDIOUT2 (LPMiniMK3 MIDI)' },
+    ]
+    expect(matchFeedbackLine('BCF2000 Port 1', outs)?.line).toBe('BCF2000 Port 1')
+    expect(matchFeedbackLine('MIDIIN2 (LPMiniMK3 MIDI)', outs)?.line).toBe(
+      'MIDIOUT2 (LPMiniMK3 MIDI)',
+    )
   })
 })

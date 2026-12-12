@@ -39,6 +39,7 @@ describe('Quick Show rig classification', () => {
     ])
 
     expect(rig.movingHeads).toBe(1)
+    expect(rig.movingHeadChannels).toEqual([{ fixture: 1, pan: 0, tilt: 1 }])
     expect(rig.colorFixtures).toEqual([{ fixture: 1, r: 4, g: 5, b: 6 }])
     expect(rig.dimmerChannels).toEqual([
       { fixture: 1, channel: 2 },
@@ -50,8 +51,8 @@ describe('Quick Show rig classification', () => {
     ])
   })
 
-  it('provides 8 distinct hex color presets', () => {
-    expect(COLOR_PRESETS).toHaveLength(8)
+  it('provides 12 distinct hex color presets', () => {
+    expect(COLOR_PRESETS).toHaveLength(12)
     for (const preset of COLOR_PRESETS) {
       expect(preset.hex).toMatch(/^#[0-9a-f]{6}$/i)
     }
