@@ -6204,3 +6204,18 @@ textarea::placeholder {
   background: color-mix(in srgb, var(--live) 20%, var(--surface));
   color: var(--live);
 }
+
+.colorsource-table-wrap {
+  max-height: 55vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+}
+
+.colorsource-table-wrap tr[data-conflict="true"] {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.colorsource-table-wrap input[type="number"] {
+  width: 4.5rem;
+}

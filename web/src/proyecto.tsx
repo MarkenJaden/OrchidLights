@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { type RecentProject, api } from './api'
+import { ColorSourceImportModal } from './colorsource-import'
 import { t } from './i18n'
 import { Icon } from './icons'
 import { isShell, pickProjectToOpen, pickProjectToSave } from './shell'
@@ -57,6 +58,7 @@ export function ProjectMenu({
   const [recents, setRecents] = useState<RecentProject[]>([])
   const [available, setAvailable] = useState<string[]>([])
   const [importing, setImporting] = useState<ImportPreviewState | null>(null)
+  const [csImport, setCsImport] = useState(false)
   const menu = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -229,6 +231,17 @@ export function ProjectMenu({
             {t('Importar de otro proyecto…')}
           </button>
 
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false)
+              setCsImport(true)
+            }}
+          >
+            {t('Import ColorSource (.lsf)…')}
+          </button>
+
           {extras.length > 0 && (
             <div className="projectmenu-group">
               {extras.map((extra) => (
@@ -275,6 +288,10 @@ export function ProjectMenu({
 
       {importing !== null && (
         <ImportDialog preview={importing} onClose={() => setImporting(null)} onError={onError} />
+      )}
+
+      {csImport && (
+        <ColorSourceImportModal onImported={() => undefined} onClose={() => setCsImport(false)} />
       )}
     </div>
   )

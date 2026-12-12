@@ -24,6 +24,7 @@ import {
   type UniverseState,
   api,
 } from './api'
+import { ColorSourceImportModal } from './colorsource-import'
 import { t } from './i18n'
 import { Icon } from './icons'
 
@@ -129,7 +130,14 @@ export function Setup({
           {...(onDeleted ? { onDeleted } : {})}
         />
       )}
-      {tab === 'fixtures' && <Fixtures fixtures={fixtures} universes={universes} onRun={run} />}
+      {tab === 'fixtures' && (
+        <Fixtures
+          fixtures={fixtures}
+          universes={universes}
+          onRun={run}
+          onReload={() => void reload()}
+        />
+      )}
       {tab === 'groups' && <Groups groups={groups} fixtures={fixtures} onRun={run} />}
       {tab === 'audio' && <Audio onRun={run} />}
       {tab === 'channels' && (
@@ -728,13 +736,24 @@ function Fixtures({
   fixtures,
   universes,
   onRun,
+  onReload,
 }: {
   fixtures: FixtureState[]
   universes: UniverseState[]
   onRun: (action: () => Promise<unknown>) => Promise<void>
+  onReload: () => void
 }) {
+  const [csImport, setCsImport] = useState(false)
   return (
     <div className="stack">
+      <div className="fields">
+        <button type="button" onClick={() => setCsImport(true)}>
+          {t('Import ColorSource (.lsf)')}
+        </button>
+      </div>
+      {csImport && (
+        <ColorSourceImportModal onImported={onReload} onClose={() => setCsImport(false)} />
+      )}
       <AddFixture universes={universes} onRun={onRun} />
       <PanelWizard universes={universes} onRun={onRun} />
 
