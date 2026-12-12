@@ -121,6 +121,73 @@ describe('parseColorSourceFile', () => {
     expect(res.fixtures).toHaveLength(1)
     expect(res.fixtures[0]?.name).toBe('LED Back')
   })
+
+  it('parses real ETC ColorSource showfile.json (play.patch.devices + personalities) cleanly', async () => {
+    const showfile = JSON.stringify({
+      play: {
+        consoleModel: 'ColorSource 20',
+        patch: {
+          personalities: [
+            {
+              dcid: 'B58B04B9-FEF8-3B4E-8332-9FC7B6AB4D26',
+              manufacturerName: 'Generic',
+              modelName: 'LED - RGBW',
+              modeName: '8 bit',
+              maxOffset: 3,
+            },
+          ],
+          devices: [
+            {
+              channel: 0,
+              deviceId: 1,
+              dmx: 1,
+              footprint: 1,
+              manufacturer: '',
+              mode: '',
+              model: 'Dimmer',
+              personalityDcid: '00000000-0000-0000-0000-000000000000',
+              text: '',
+            },
+            {
+              channel: 12,
+              deviceId: 13,
+              dmx: 21,
+              footprint: 4,
+              manufacturer: '',
+              mode: '',
+              model: '',
+              personalityDcid: 'B58B04B9-FEF8-3B4E-8332-9FC7B6AB4D26',
+              text: 'Wash Front',
+            },
+          ],
+        },
+      },
+    })
+
+    const res = await parseColorSourceFile(makeStoredZip('showfile.json', showfile), 'real.lsf')
+    expect(res.format).toBe('lsf-zip')
+    expect(res.warnings).toEqual([])
+    expect(res.fixtures).toHaveLength(2)
+    expect(res.fixtures[0]).toMatchObject({
+      name: 'Dimmer (Ch 1)',
+      manufacturer: 'Generic',
+      model: 'Dimmer',
+      channels: 1,
+      universe: 1,
+      address: 1,
+      channelNumber: 1,
+    })
+    expect(res.fixtures[1]).toMatchObject({
+      name: 'Wash Front',
+      manufacturer: 'Generic',
+      model: 'LED - RGBW',
+      mode: '8 bit',
+      channels: 4,
+      universe: 1,
+      address: 21,
+      channelNumber: 13,
+    })
+  })
 })
 
 describe('matchColorSourceFixtures', () => {

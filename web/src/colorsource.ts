@@ -207,20 +207,24 @@ function buildPersonalityLookup(
   root: Record<string, unknown>,
 ): Map<string, Record<string, unknown>> {
   const map = new Map<string, Record<string, unknown>>()
+  const play = asRecord(root.play)
   const lists = [
     root.personalities,
     root.fixtureTypes,
     root.templates,
+    asRecord(root.patch)?.personalities,
     asRecord(root.library)?.personalities,
     asRecord(root.show)?.personalities,
+    play?.personalities,
+    asRecord(play?.patch)?.personalities,
   ]
   for (const list of lists) {
     if (Array.isArray(list)) {
       for (const item of list) {
         const rec = asRecord(item)
         if (!rec) continue
-        const id = firstString(rec, ['id', 'uuid', 'dcid', 'name', 'type'])
-        if (id) map.set(id, rec)
+        const id = firstString(rec, ['dcid', 'id', 'uuid', 'name', 'type'])
+        if (id && !/^0+$/.test(id.replace(/-/g, ''))) map.set(id, rec)
       }
     } else {
       const dict = asRecord(list)
@@ -246,11 +250,17 @@ function splitManufacturerModel(raw: string): { manufacturer: string; model: str
 
 function extractFixturesFromObject(root: Record<string, unknown>): ColorSourceFixture[] {
   const personalities = buildPersonalityLookup(root)
-  const show = asRecord(root.show) ?? root
+  const show = asRecord(root.show)
+  const play = asRecord(root.play)
+  const playPatch = asRecord(play?.patch)
+  const rootPatch = asRecord(root.patch)
   const candidates: unknown[][] = []
 
-  for (const source of [root, show]) {
-    for (const key of ['patch', 'fixtures', 'channels', 'devices', 'lamps', 'fixtureList']) {
+  const sources = [root, show, rootPatch, play, playPatch].filter(
+    (s): s is Record<string, unknown> => s !== null,
+  )
+  for (const source of sources) {
+    for (const key of ['devices', 'patch', 'fixtures', 'channels', 'lamps', 'fixtureList']) {
       const arr = source[key]
       if (Array.isArray(arr) && arr.length > 0) candidates.push(arr)
       const dict = asRecord(arr)
@@ -284,6 +294,7 @@ function extractFixturesFromObject(root: Record<string, unknown>): ColorSourceFi
       const normalized = normalizeDmxAddress(rawAddress, explicitUniverse)
 
       const personalityRef = firstString(rec, [
+        'personalityDcid',
         'personalityId',
         'typeId',
         'fixtureTypeId',
@@ -295,12 +306,15 @@ function extractFixturesFromObject(root: Record<string, unknown>): ColorSourceFi
         asRecord(rec.fixtureType)
 
       let manufacturer =
-        firstString(rec, ['manufacturer', 'make', 'brand']) ||
-        (personalityObj ? firstString(personalityObj, ['manufacturer', 'make', 'brand']) : '')
+        firstString(rec, ['manufacturer', 'manufacturerName', 'make', 'brand']) ||
+        (personalityObj
+          ? firstString(personalityObj, ['manufacturerName', 'manufacturer', 'make', 'brand'])
+          : '')
 
       let model =
         firstString(rec, [
           'model',
+          'modelName',
           'fixtureType',
           'personalityName',
           'personality',
@@ -308,39 +322,54 @@ function extractFixturesFromObject(root: Record<string, unknown>): ColorSourceFi
           'fixture',
         ]) ||
         (personalityObj
-          ? firstString(personalityObj, ['model', 'name', 'typeName', 'fixture'])
+          ? firstString(personalityObj, ['modelName', 'model', 'name', 'typeName', 'fixture'])
           : '')
 
       if (!manufacturer && model) {
-        const split = splitManufacturerModel(model)
-        manufacturer = split.manufacturer
-        model = split.model
+        if (/^dimmer$/i.test(model)) {
+          manufacturer = 'Generic'
+        } else {
+          const split = splitManufacturerModel(model)
+          manufacturer = split.manufacturer
+          model = split.model
+        }
       }
 
       const mode =
         firstString(rec, ['mode', 'modeName', 'profile', 'dmxMode']) ||
-        (personalityObj ? firstString(personalityObj, ['mode', 'modeName']) : '')
+        (personalityObj ? firstString(personalityObj, ['modeName', 'mode']) : '')
 
+      const maxOffset = personalityObj ? firstNumber(personalityObj, ['maxOffset']) : undefined
       const channelsRaw =
         firstNumber(rec, [
+          'footprint',
           'channels',
           'channelCount',
-          'footprint',
           'dmxFootprint',
           'numChannels',
           'size',
         ]) ??
         (personalityObj
-          ? firstNumber(personalityObj, ['channels', 'channelCount', 'footprint', 'size'])
-          : undefined)
+          ? firstNumber(personalityObj, ['footprint', 'channels', 'channelCount', 'size'])
+          : undefined) ??
+        (maxOffset !== undefined && maxOffset >= 0 ? maxOffset + 1 : undefined)
       const channels = Math.max(1, Math.min(512, Math.floor(channelsRaw ?? 1)))
 
-      const channelNumber = firstNumber(rec, ['channel', 'channelNumber', 'ch', 'number'])
-      const label = firstString(rec, ['name', 'label', 'caption', 'title'])
+      const rawChannel = firstNumber(rec, ['channel', 'channelNumber', 'ch', 'number'])
+      const isColorSourceZeroBased =
+        rawChannel !== undefined && ('deviceId' in rec || 'personalityDcid' in rec)
+      const channelNumber =
+        rawChannel !== undefined
+          ? isColorSourceZeroBased
+            ? rawChannel + 1
+            : rawChannel
+          : undefined
+      const label = firstString(rec, ['name', 'label', 'text', 'caption', 'title'])
+      const displayModel = model || (channels === 1 ? 'Dimmer' : `${channels}ch Fixture`)
       const fallbackName =
-        model !== ''
-          ? `${model} ${channelNumber !== undefined ? `#${channelNumber}` : `#${i + 1}`}`
-          : `Channel ${channelNumber ?? normalized.address}`
+        channelNumber !== undefined && channelNumber > 0
+          ? `${displayModel} (Ch ${channelNumber})`
+          : `${displayModel} #${i + 1}`
       const name = label || fallbackName
 
       const key = `${normalized.universe}:${normalized.address}:${name}`
@@ -350,13 +379,13 @@ function extractFixturesFromObject(root: Record<string, unknown>): ColorSourceFi
       results.push({
         name,
         manufacturer: manufacturer || 'Generic',
-        model: model || (channels === 1 ? 'Dimmer' : `${channels}ch Fixture`),
+        model: displayModel,
         mode: mode || `${channels} Channel`,
         channels,
         universe: normalized.universe,
         address: normalized.address,
         rawAddress,
-        ...(channelNumber !== undefined ? { channelNumber } : {}),
+        ...(channelNumber !== undefined && channelNumber > 0 ? { channelNumber } : {}),
       })
     }
   }
@@ -553,14 +582,35 @@ function normText(s: string): string {
 
 function bestTextMatch(needle: string, haystack: string[]): string | null {
   const n = normText(needle)
+  const nc = n.replace(/ /g, '')
   if (!n) return null
   const exact = haystack.find((item) => normText(item) === n)
   if (exact) return exact
+  const compactExact = haystack.find((item) => normText(item).replace(/ /g, '') === nc)
+  if (compactExact) return compactExact
   const starts = haystack.find(
     (item) => normText(item).startsWith(n) || n.startsWith(normText(item)),
   )
   if (starts) return starts
-  return haystack.find((item) => normText(item).includes(n) || n.includes(normText(item))) ?? null
+  return (
+    haystack.find((item) => {
+      const h = normText(item)
+      const hc = h.replace(/ /g, '')
+      return h.includes(n) || n.includes(h) || hc.includes(nc) || nc.includes(hc)
+    }) ?? null
+  )
+}
+
+function pickGenericModel(fx: ColorSourceFixture, genModels: string[]): string {
+  if (/rgbw/i.test(fx.model) && fx.channels === 4) {
+    const rgbw = genModels.find((m) => /^generic\s*rgbw$/i.test(m) || /rgbw/i.test(m))
+    if (rgbw) return rgbw
+  }
+  if (/rgb/i.test(fx.model) && fx.channels === 3) {
+    const rgb = genModels.find((m) => /^generic\s*rgb$/i.test(m) || /\brgb\b/i.test(m))
+    if (rgb) return rgb
+  }
+  return genModels.includes('Generic') ? 'Generic' : (genModels[0] ?? 'Generic')
 }
 
 /**
@@ -604,7 +654,10 @@ export async function matchColorSourceFixtures(
 
     if (matchedMfg) {
       const models = await getModels(matchedMfg)
-      matchedModel = bestTextMatch(fx.model, models)
+      matchedModel =
+        normText(matchedMfg) === 'generic'
+          ? pickGenericModel(fx, models)
+          : bestTextMatch(fx.model, models)
       if (matchedModel) {
         const modes = await getModes(matchedMfg, matchedModel)
         if (fx.mode) {
@@ -623,14 +676,7 @@ export async function matchColorSourceFixtures(
         ? 'Generic'
         : (allManufacturers[0] ?? 'Generic')
       const genModels = await getModels(matchedMfg)
-      if (fx.channels === 1 && genModels.includes('Generic')) {
-        matchedModel = 'Generic'
-      } else if (fx.channels === 3 && genModels.some((m) => /rgb/i.test(m))) {
-        matchedModel =
-          genModels.find((m) => /^generic\s*rgb$/i.test(m)) ?? genModels[0] ?? 'Generic'
-      } else {
-        matchedModel = genModels.includes('Generic') ? 'Generic' : (genModels[0] ?? 'Generic')
-      }
+      matchedModel = pickGenericModel(fx, genModels)
       const genModes = await getModes(matchedMfg, matchedModel)
       matchedMode = genModes.find((m) => m.channels === fx.channels) ??
         genModes[0] ?? { name: `${fx.channels} Channel`, channels: fx.channels }
