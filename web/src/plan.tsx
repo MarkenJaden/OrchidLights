@@ -14,6 +14,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type FunctionState, type PlanFixture, type PlanState, api } from './api'
+import { t } from './i18n'
 import { Icon } from './icons'
 import { Slider } from './slider'
 import { authHeaders } from './token'
@@ -135,7 +136,7 @@ export function Plan({
     }
   }, [plan])
 
-  if (plan === null) return <p className="hint">Leyendo la planta…</p>
+  if (plan === null) return <p className="hint">{t('Leyendo la planta…')}</p>
 
   const grid = plan.grid
   /* Millimetres across the stage. The grid is in metres or feet; either way the
@@ -219,8 +220,10 @@ export function Plan({
   return (
     <div className="plan">
       <p className="hint plan-hint">
-        Cada lámpara con el color que está dando ahora mismo. Toca para elegirlas, arrastra para
-        colocarlas · {grid.width} × {grid.depth} {grid.units === 'feet' ? 'pies' : 'm'}
+        {t(
+          'Cada lámpara con el color que está dando ahora mismo. Toca para elegirlas, arrastra para colocarlas',
+        )}{' '}
+        · {grid.width} × {grid.depth} {grid.units === 'feet' ? t('pies') : 'm'}
       </p>
 
       {/* The stage and the panel that acts on it, in one box.
@@ -467,14 +470,14 @@ export function Plan({
           <div className="selection">
             <div className="selection-head">
               <strong>
-                {selected.length === 1 ? selected[0]?.name : `${selected.length} lámparas`}
+                {selected.length === 1 ? selected[0]?.name : `${selected.length} ${t('lámparas')}`}
               </strong>
               <span className="spacer" />
               <button
                 type="button"
                 className="icon"
-                aria-label="Deseleccionar"
-                title="Deseleccionar"
+                aria-label={t('Deseleccionar')}
+                title={t('Deseleccionar')}
                 onClick={() => setChosen([])}
               >
                 <Icon name="close" size={18} />
@@ -483,8 +486,8 @@ export function Plan({
 
             <label className="field">
               <span className="field-head">
-                Intensidad
-                {dimmable === 0 ? ' · ninguna de estas tiene dímer' : ''}
+                {t('Intensidad')}
+                {dimmable === 0 ? ` · ${t('ninguna de estas tiene dímer')}` : ''}
                 <span className="num">{Math.round((level / 255) * 100)}%</span>
               </span>
               {/* Green rather than the console's violet: this bar drives the
@@ -519,8 +522,8 @@ export function Plan({
             {mixable < selected.length && (
               <p className="hint">
                 {mixable === 0
-                  ? 'Ninguna de estas mezcla color.'
-                  : `${selected.length - mixable} de ${selected.length} no mezclan color.`}
+                  ? t('Ninguna de estas mezcla color.')
+                  : `${selected.length - mixable} ${t('de')} ${selected.length} ${t('no mezclan color.')}`}
               </p>
             )}
 
@@ -531,11 +534,11 @@ export function Plan({
             )}
 
             <button type="button" onClick={() => api.releaseLive().then(() => undefined, fail)}>
-              Soltar
+              {t('Soltar')}
             </button>
 
             <p className="hint">
-              Es una mesa, no una edición: no toca el proyecto ni sobrevive a una recarga.
+              {t('Es una mesa, no una edición: no toca el proyecto ni sobrevive a una recarga.')}
             </p>
           </div>
         )}
@@ -559,11 +562,11 @@ export function Plan({
               <span className="cue-state">
                 {running.has(cue.id)
                   ? cue.steps
-                    ? `paso ${(cue.step ?? 0) + 1}/${cue.steps}`
-                    : 'en marcha'
+                    ? `${t('paso')} ${(cue.step ?? 0) + 1}/${cue.steps}`
+                    : t('en marcha')
                   : cue.type === 'EFX'
                     ? 'EFX'
-                    : `${cue.steps ?? 0} pasos`}
+                    : `${cue.steps ?? 0} ${t('pasos')}`}
               </span>
             </button>
           ))}
@@ -580,7 +583,7 @@ export function Plan({
             aria-pressed={blackout}
             onClick={onBlackout}
           >
-            <span className="cue-name">{blackout ? 'SALIR' : 'BLACKOUT'}</span>
+            <span className="cue-name">{blackout ? t('SALIR') : 'BLACKOUT'}</span>
           </button>
         </div>
       )}
@@ -590,8 +593,10 @@ export function Plan({
           stage is the thing. */}
       {unplaced.length > 0 && (
         <details className="plan-tray">
-          <summary>Sin colocar ({unplaced.length})</summary>
-          <p className="hint">Púlsalas para ponerlas en el centro y arrastra desde ahí.</p>
+          <summary>
+            {t('Sin colocar')} ({unplaced.length})
+          </summary>
+          <p className="hint">{t('Púlsalas para ponerlas en el centro y arrastra desde ahí.')}</p>
           <div className="tray-items">
             {unplaced.map((fixture) => (
               <button
@@ -619,10 +624,12 @@ export function Plan({
       )}
 
       <details className="plan-tray">
-        <summary>Escenario</summary>
+        <summary>{t('Escenario')}</summary>
         <div className="fields">
           <label className="field">
-            <span>Ancho ({grid.units === 'feet' ? 'pies' : 'm'})</span>
+            <span>
+              {t('Ancho')} ({grid.units === 'feet' ? t('pies') : 'm'})
+            </span>
             <input
               type="number"
               min={1}
@@ -638,7 +645,9 @@ export function Plan({
             />
           </label>
           <label className="field">
-            <span>Fondo ({grid.units === 'feet' ? 'pies' : 'm'})</span>
+            <span>
+              {t('Fondo')} ({grid.units === 'feet' ? t('pies') : 'm'})
+            </span>
             <input
               type="number"
               min={1}
@@ -654,17 +663,17 @@ export function Plan({
             />
           </label>
           <label className="field">
-            <span>Unidades</span>
+            <span>{t('Unidades')}</span>
             <select
               value={grid.units}
               onChange={(e) => api.setPlanGrid({ units: e.target.value }).then(reload).catch(fail)}
             >
-              <option value="meters">Metros</option>
-              <option value="feet">Pies</option>
+              <option value="meters">{t('Metros')}</option>
+              <option value="feet">{t('Pies')}</option>
             </select>
           </label>
           <label className="field">
-            <span>Imagen de fondo</span>
+            <span>{t('Imagen de fondo')}</span>
             <input
               type="file"
               accept="image/png,image/jpeg,image/svg+xml"
@@ -684,7 +693,7 @@ export function Plan({
               type="button"
               onClick={() => api.removePlanBackground().then(reload).catch(fail)}
             >
-              Quitar fondo
+              {t('Quitar fondo')}
             </button>
           )}
         </div>
@@ -693,7 +702,9 @@ export function Plan({
       {/* A hidden lamp that simply vanished could never be brought back. */}
       {hidden.length > 0 && (
         <details className="plan-tray">
-          <summary>Ocultas ({hidden.length})</summary>
+          <summary>
+            {t('Ocultas')} ({hidden.length})
+          </summary>
           <div className="tray-items">
             {hidden.map((fixture) => (
               <button
@@ -762,22 +773,22 @@ function Arrange({
 
   return (
     <div className="arrange">
-      <button type="button" title="Alinear en fila (misma profundidad)" onClick={alignRow}>
+      <button type="button" title={t('Alinear en fila (misma profundidad)')} onClick={alignRow}>
         <Icon name="alignRow" size={18} />
       </button>
-      <button type="button" title="Alinear en columna (misma anchura)" onClick={alignColumn}>
+      <button type="button" title={t('Alinear en columna (misma anchura)')} onClick={alignColumn}>
         <Icon name="alignColumn" size={18} />
       </button>
       <button
         type="button"
-        title="Distribuir a lo ancho, equidistantes"
+        title={t('Distribuir a lo ancho, equidistantes')}
         onClick={() => distribute('x')}
       >
         <Icon name="distributeH" size={18} />
       </button>
       <button
         type="button"
-        title="Distribuir en profundidad, equidistantes"
+        title={t('Distribuir en profundidad, equidistantes')}
         onClick={() => distribute('y')}
       >
         <Icon name="distributeV" size={18} />
@@ -829,18 +840,18 @@ function LampProps({
 
   return (
     <details className="lamp-props">
-      <summary>Propiedades</summary>
+      <summary>{t('Propiedades')}</summary>
 
       {heads > 1 && (
         <label className="field">
-          <span>Cabeza</span>
+          <span>{t('Cabeza')}</span>
           <select value={head} onChange={(e) => setHead(Number(e.target.value))}>
-            <option value={0}>Toda la fixture</option>
+            <option value={0}>{t('Toda la fixture')}</option>
             {Array.from({ length: heads }, (_, i) => i)
               .slice(1)
               .map((i) => (
                 <option key={i} value={i}>
-                  Cabeza {i + 1}
+                  {t('Cabeza')} {i + 1}
                 </option>
               ))}
           </select>
@@ -849,7 +860,7 @@ function LampProps({
 
       <div className="fields">
         <label className="field">
-          <span>Gel</span>
+          <span>{t('Gel')}</span>
           <input
             type="color"
             value={item?.gel ?? '#ffffff'}
@@ -857,7 +868,7 @@ function LampProps({
           />
         </label>
         <label className="field">
-          <span>Rotación</span>
+          <span>{t('Rotación')}</span>
           <input
             type="number"
             min={0}
@@ -868,12 +879,14 @@ function LampProps({
         </label>
         {head === 0 && (
           <label className="field">
-            <span>Altura (mm)</span>
+            <span>{t('Altura (mm)')}</span>
             <input
               type="number"
               min={0}
               max={30000}
-              title="A cuántos milímetros del suelo cuelga; el fichero la guarda y la 3D la usará"
+              title={t(
+                'A cuántos milímetros del suelo cuelga; el fichero la guarda y la 3D la usará',
+              )}
               value={'z' in (item ?? {}) ? ((item as PlanFixture).z ?? 0) : 0}
               onChange={(e) => write({ z: Number(e.target.value) })}
             />
@@ -881,24 +894,24 @@ function LampProps({
         )}
         {head === 0 && (
           <label className="field">
-            <span>Inclinación (X°)</span>
+            <span>{t('Inclinación (X°)')}</span>
             <input
               type="number"
               min={-180}
               max={180}
-              title="La percha: cómo cuelga el aparato, no hacia dónde apunta"
+              title={t('La percha: cómo cuelga el aparato, no hacia dónde apunta')}
               value={'rotationX' in (item ?? {}) ? ((item as PlanFixture).rotationX ?? 0) : 0}
               onChange={(e) => write({ rotationX: Number(e.target.value) })}
             />
           </label>
         )}
         <label className="field">
-          <span>Zoom fijo</span>
+          <span>{t('Zoom fijo')}</span>
           <input
             type="number"
             min={0}
             max={180}
-            title="Ancho de haz en grados; 0 lo deja al canal"
+            title={t('Ancho de haz en grados; 0 lo deja al canal')}
             value={item?.zoom ?? 0}
             onChange={(e) => write({ zoom: Number(e.target.value) })}
           />
@@ -907,7 +920,9 @@ function LampProps({
 
       <button
         type="button"
-        title="Dibuja esta lámpara otra vez en la planta: mismo patch, otro sitio (un dímer que alimenta dos focos)"
+        title={t(
+          'Dibuja esta lámpara otra vez en la planta: mismo patch, otro sitio (un dímer que alimenta dos focos)',
+        )}
         onClick={() =>
           api
             .addLinkedFixture(fixture.id, {
@@ -919,20 +934,20 @@ function LampProps({
             .catch(onFail)
         }
       >
-        Añadir enlazada
+        {t('Añadir enlazada')}
       </button>
 
-      {flag('hidden', 'Oculta', 'No se dibuja en la planta; se recupera desde «Ocultas»')}
-      {flag('locked', 'Bloqueada', 'Se queda donde está: la planta no la deja arrastrar')}
+      {flag('hidden', t('Oculta'), t('No se dibuja en la planta; se recupera desde «Ocultas»'))}
+      {flag('locked', t('Bloqueada'), t('Se queda donde está: la planta no la deja arrastrar'))}
       {flag(
         'invertPan',
-        'Pan invertido',
-        'Para la vista 2D/3D y QLC+: el indicador de pan se dibuja al revés',
+        t('Pan invertido'),
+        t('Para la vista 2D/3D y QLC+: el indicador de pan se dibuja al revés'),
       )}
       {flag(
         'invertTilt',
-        'Tilt invertido',
-        'Para la vista 2D/3D y QLC+: el indicador de tilt se dibuja al revés',
+        t('Tilt invertido'),
+        t('Para la vista 2D/3D y QLC+: el indicador de tilt se dibuja al revés'),
       )}
     </details>
   )

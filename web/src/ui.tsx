@@ -11,6 +11,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { t } from './i18n'
 import { Icon } from './icons'
 
 /* -------------------------------------------------------------------------
@@ -261,7 +262,7 @@ function ConfirmSheet({ spec, settle }: { spec: Confirm; settle: (yes: boolean) 
         {/* Cancel first in the tab order and never the default: the one press
             that cannot hurt is the one a reflex lands on. */}
         <button type="button" onClick={() => settle(false)}>
-          {spec.cancel ?? 'Cancelar'}
+          {spec.cancel ?? t('Cancelar')}
         </button>
         <button
           type="button"
@@ -302,7 +303,7 @@ function PromptSheet({ spec, settle }: { spec: Prompt; settle: (value: string | 
         </label>
         <div className="sheet-actions">
           <button type="button" onClick={() => settle(null)}>
-            {spec.cancel ?? 'Cancelar'}
+            {spec.cancel ?? t('Cancelar')}
           </button>
           <button type="submit" className="primary">
             {spec.confirm}
@@ -373,7 +374,7 @@ export function Toast({ toast, onClose }: { toast: ToastState; onClose: () => vo
       <button
         type="button"
         className="icon-button toast-close"
-        aria-label="Cerrar aviso"
+        aria-label={t('Cerrar aviso')}
         onClick={onClose}
       >
         <Icon name="close" size={16} />

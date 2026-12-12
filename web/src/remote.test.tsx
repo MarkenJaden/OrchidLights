@@ -89,6 +89,7 @@ beforeEach(() => {
   /* Reset wipes the queued one-shot answers a previous test left behind. */
   vi.resetAllMocks()
   localStorage.clear()
+  localStorage.setItem('orchid.lang', 'es')
   access.mockResolvedValue(asRole('master'))
   devices.mockResolvedValue({ devices: [] })
 })

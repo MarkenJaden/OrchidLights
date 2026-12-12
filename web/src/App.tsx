@@ -300,9 +300,9 @@ export function App() {
           if (
             dirty &&
             !(await dialogo.confirmar({
-              title: 'Hay cambios sin guardar',
-              message: 'Se perderán si abres el otro proyecto.',
-              confirm: 'Abrir igualmente',
+              title: t('Hay cambios sin guardar'),
+              message: t('Se perderán si abres el otro proyecto.'),
+              confirm: t('Abrir igualmente'),
               destructive: true,
             }))
           )
@@ -1095,7 +1095,7 @@ export function App() {
       const created = await api.addWidget({
         type: type === 'knob' ? 'slider' : type,
         ...(current ? { parent: current.id } : {}),
-        caption: spec?.label ?? type,
+        caption: spec ? t(spec.label) : type,
         geometry: placeBelow(current?.children ?? [], type),
         ...(type === 'knob' ? { sliderStyle: 'Knob' } : {}),
       })
@@ -1167,12 +1167,12 @@ export function App() {
 
   const connectionLabel =
     connection === 'open'
-      ? 'en vivo'
+      ? t('en vivo')
       : connection === 'closed'
-        ? 'sin conexión'
+        ? t('sin conexión')
         : connection === 'auth'
-          ? 'esperando la llave'
-          : 'conectando'
+          ? t('esperando la llave')
+          : t('conectando')
   const offline = connection === 'closed'
 
   /* What the access mask leaves on offer, in one list the sidebar, the tabs
@@ -1205,9 +1205,9 @@ export function App() {
         ...(modes
           ? (
               [
-                ['run', 'Consola: tocar'],
-                ['arrange', 'Consola: ordenar'],
-                ['edit', 'Consola: editar'],
+                ['run', t('Consola: tocar')],
+                ['arrange', t('Consola: ordenar')],
+                ['edit', t('Consola: editar')],
               ] as const
             ).map(([value, label]) => ({
               label,
@@ -1219,7 +1219,7 @@ export function App() {
               },
             }))
           : []),
-        ...(!operator && !kiosk ? [{ label: 'Modo operador', run: enterOperator }] : []),
+        ...(!operator && !kiosk ? [{ label: t('Modo operador'), run: enterOperator }] : []),
         ...(!kiosk ? [{ label: t('Ajustes'), run: () => setSettingsOpen(true) }] : []),
       ]
     : []
@@ -1281,8 +1281,8 @@ export function App() {
             {/* Unsaved is a dot beside the name, the way a document says so on
                 a Mac. The words are there for whoever cannot see the dot. */}
             {dirty && (
-              <span className="dirty-dot" title="Sin guardar">
-                <span className="visually-hidden">sin guardar</span>
+              <span className="dirty-dot" title={t('Sin guardar')}>
+                <span className="visually-hidden">{t('sin guardar')}</span>
               </span>
             )}
             {/* Connected is the normal state, and the normal state takes no
@@ -1309,20 +1309,24 @@ export function App() {
             <div className="tb-group tb-context">
               {modes && !compact && (
                 <Segmented
-                  label="Modo de la consola"
+                  label={t('Modo de la consola')}
                   value={mode}
                   options={[
-                    { value: 'run', label: 'Tocar', title: 'Los botones disparan sus funciones' },
+                    {
+                      value: 'run',
+                      label: t('Tocar'),
+                      title: t('Los botones disparan sus funciones'),
+                    },
                     {
                       value: 'arrange',
-                      label: 'Ordenar',
-                      title: 'Mover widgets sin dispararlos',
+                      label: t('Ordenar'),
+                      title: t('Mover widgets sin dispararlos'),
                       disabled: !access.vcEditing,
                     },
                     {
                       value: 'edit',
-                      label: 'Editar',
-                      title: 'Cambiar lo que hace cada widget',
+                      label: t('Editar'),
+                      title: t('Cambiar lo que hace cada widget'),
                       disabled: !access.vcEditing,
                     },
                   ]}
@@ -1336,9 +1340,9 @@ export function App() {
                 <button
                   type="button"
                   onClick={resetLayout}
-                  title="Olvida el orden guardado y vuelve al del proyecto"
+                  title={t('Olvida el orden guardado y vuelve al del proyecto')}
                 >
-                  Orden original
+                  {t('Orden original')}
                 </button>
               )}
               {!kiosk && (
@@ -1347,8 +1351,8 @@ export function App() {
                     type="button"
                     disabled={!ring.undo}
                     onClick={undo}
-                    title="Deshacer (Ctrl+Z) — todo edit, consola incluida"
-                    aria-label="Deshacer"
+                    title={t('Deshacer (Ctrl+Z) — todo edit, consola incluida')}
+                    aria-label={t('Deshacer')}
                     className="icon-button"
                   >
                     <Icon name="undo" />
@@ -1358,8 +1362,8 @@ export function App() {
                     className="icon-button"
                     disabled={!ring.redo}
                     onClick={redo}
-                    title="Rehacer (Ctrl+Mayús+Z)"
-                    aria-label="Rehacer"
+                    title={t('Rehacer (Ctrl+Mayús+Z)')}
+                    aria-label={t('Rehacer')}
                   >
                     <Icon name="redo" />
                   </button>
@@ -1369,7 +1373,7 @@ export function App() {
                   and the one prominent action in the bar when it is. */}
               {dirty && (
                 <button type="button" className="primary" onClick={persist}>
-                  Guardar
+                  {t('Guardar')}
                 </button>
               )}
               <DumpButton
@@ -1406,10 +1410,10 @@ export function App() {
                     type="button"
                     className="tb-operator"
                     onClick={enterOperator}
-                    title="Solo la consola, sin edición"
+                    title={t('Solo la consola, sin edición')}
                   >
                     <Icon name="lock" size={18} />
-                    <span>Operador</span>
+                    <span>{t('Operador')}</span>
                   </button>
                 )
               )}
@@ -1449,7 +1453,7 @@ export function App() {
                 )
               }
             >
-              {blackout ? 'SALIR DE BLACKOUT' : 'BLACKOUT'}
+              {blackout ? t('SALIR DE BLACKOUT') : 'BLACKOUT'}
             </button>
           </div>
         </header>
@@ -1459,7 +1463,7 @@ export function App() {
         {offline && (
           <div className="offline" role="alert">
             <Icon name="warning" size={18} />
-            <span>Sin conexión con la mesa · reintentando</span>
+            <span>{t('Sin conexión con la mesa · reintentando')}</span>
           </div>
         )}
 
@@ -1477,7 +1481,7 @@ export function App() {
         {project?.autosave && (
           <div className="notice">
             <span>
-              Hay una copia de recuperación más nueva que el proyecto (guardada{' '}
+              {t('Hay una copia de recuperación más nueva que el proyecto (guardada')}{' '}
               {new Date(project.autosave.savedAt).toLocaleTimeString()}).
             </span>
             <button
@@ -1489,7 +1493,7 @@ export function App() {
                 )
               }
             >
-              Recuperar
+              {t('Recuperar')}
             </button>
             <button
               type="button"
@@ -1502,7 +1506,7 @@ export function App() {
                 })
               }
             >
-              Seguir con el archivo
+              {t('Seguir con el archivo')}
             </button>
           </div>
         )}
@@ -1511,9 +1515,13 @@ export function App() {
             the default because it is almost always the answer; Cancelar leaves
             everything exactly as it was. */}
         {closeAsk && (
-          <Sheet label="Cerrar con cambios sin guardar" size="s" onClose={() => setCloseAsk(false)}>
-            <h2>Hay cambios sin guardar</h2>
-            <p>¿Guardar el proyecto antes de salir?</p>
+          <Sheet
+            label={t('Cerrar con cambios sin guardar')}
+            size="s"
+            onClose={() => setCloseAsk(false)}
+          >
+            <h2>{t('Hay cambios sin guardar')}</h2>
+            <p>{t('¿Guardar el proyecto antes de salir?')}</p>
             <div className="sheet-actions" data-stack="true">
               <button
                 type="button"
@@ -1528,13 +1536,13 @@ export function App() {
                   )
                 }
               >
-                Guardar y salir
+                {t('Guardar y salir')}
               </button>
               <button type="button" className="destructive" onClick={() => resolveClose()}>
-                Salir sin guardar
+                {t('Salir sin guardar')}
               </button>
               <button type="button" onClick={() => setCloseAsk(false)}>
-                Cancelar
+                {t('Cancelar')}
               </button>
             </div>
           </Sheet>
@@ -1545,7 +1553,7 @@ export function App() {
             locked -- so this one cannot be waved away. */}
         {needToken && (
           <Sheet
-            label="Conectar con la mesa"
+            label={t('Conectar con la mesa')}
             size="s"
             className="gate"
             dismissable={false}
@@ -1564,21 +1572,21 @@ export function App() {
                 window.location.reload()
               }}
             >
-              <h2>Conectar con la mesa</h2>
+              <h2>{t('Conectar con la mesa')}</h2>
               <p>
-                Este daemon pide un token. Está en el archivo <code>~/.orchidlights/api-token</code>{' '}
-                de la máquina que lo ejecuta.
+                {t('Este daemon pide un token. Está en el archivo')}{' '}
+                <code>~/.orchidlights/api-token</code> {t('de la máquina que lo ejecuta.')}
               </p>
               <input
                 name="token"
                 type="password"
                 autoComplete="off"
                 placeholder="Token"
-                aria-label="Token de acceso"
+                aria-label={t('Token de acceso')}
               />
               <div className="sheet-actions">
                 <button type="submit" className="primary">
-                  Conectar
+                  {t('Conectar')}
                 </button>
               </div>
             </form>
@@ -1598,7 +1606,7 @@ export function App() {
                   }}
                   aria-pressed={i === page}
                 >
-                  {p.caption || `Página ${i + 1}`}
+                  {p.caption || `${t('Página')} ${i + 1}`}
                 </button>
               ))}
             {framePages > 1 &&
@@ -1624,17 +1632,19 @@ export function App() {
         {view === 'console' && mode !== 'run' && (
           <p className="modehint">
             {mode === 'arrange'
-              ? 'Arrastra un widget para moverlo, o tócalo y luego toca un hueco. Escape lo devuelve.'
-              : 'Toca un widget para editarlo. Escape cierra el panel.'}
+              ? t(
+                  'Arrastra un widget para moverlo, o tócalo y luego toca un hueco. Escape lo devuelve.',
+                )
+              : t('Toca un widget para editarlo. Escape cierra el panel.')}
           </p>
         )}
 
         {view === 'console' && mode === 'edit' && (
-          <nav className="palette" aria-label="Añadir widget">
-            <span className="hint">Añadir:</span>
+          <nav className="palette" aria-label={t('Añadir widget')}>
+            <span className="hint">{t('Añadir:')}</span>
             {CREATABLE.map((c) => (
               <button key={c.type} type="button" onClick={() => addWidget(c.type)}>
-                + {c.label}
+                + {t(c.label)}
               </button>
             ))}
           </nav>
@@ -1647,11 +1657,13 @@ export function App() {
         {view === 'console' && mode === 'edit' && unidentified > 0 && (
           <div className="notice">
             <span>
-              {unidentified} widgets vienen sin identificador, de una versión antigua de QLC+, y no
-              se pueden editar hasta que lo tengan.
+              {unidentified}{' '}
+              {t(
+                'widgets vienen sin identificador, de una versión antigua de QLC+, y no se pueden editar hasta que lo tengan.',
+              )}
             </span>
             <button type="button" onClick={assignIds}>
-              Asignar identificadores
+              {t('Asignar identificadores')}
             </button>
           </div>
         )}
@@ -1694,7 +1706,7 @@ export function App() {
           </main>
         ) : view === 'stage3d' ? (
           <main className="console">
-            <Suspense fallback={<p className="hint">Cargando el escenario…</p>}>
+            <Suspense fallback={<p className="hint">{t('Cargando el escenario…')}</p>}>
               <Stage3D universes={frames} revision={revision} onError={setToast} />
             </Suspense>
           </main>
@@ -1704,7 +1716,7 @@ export function App() {
           </main>
         ) : view === 'assistant' ? (
           <main className="console">
-            <Suspense fallback={<p className="hint">Cargando el asistente…</p>}>
+            <Suspense fallback={<p className="hint">{t('Cargando el asistente…')}</p>}>
               <Conversacion />
             </Suspense>
           </main>
@@ -1731,7 +1743,7 @@ export function App() {
               levels={groupLevels}
               onLevel={setGroupLevel}
               onChanged={reloadFixtures}
-              onDeleted={(what) => notify(what, { label: 'Deshacer', run: () => void undo() })}
+              onDeleted={(what) => notify(what, { label: t('Deshacer'), run: () => void undo() })}
             />
           </main>
         ) : view === 'functions' ? (
@@ -1747,7 +1759,7 @@ export function App() {
               onToggle={toggle}
               onTransport={transport}
               onChanged={reloadFunctions}
-              onDeleted={(what) => notify(what, { label: 'Deshacer', run: () => void undo() })}
+              onDeleted={(what) => notify(what, { label: t('Deshacer'), run: () => void undo() })}
             />
           </main>
         ) : (
@@ -1903,7 +1915,7 @@ function Surface({
   onSelect: (id: number) => void
 }) {
   if (rows.length === 0) {
-    return <p className="empty">Esta página está vacía.</p>
+    return <p className="empty">{t('Esta página está vacía.')}</p>
   }
 
   /* Two ways to draw the same console.
@@ -1986,7 +1998,7 @@ function Surface({
         </div>
 
         {levelGroups.length > 0 && (
-          <aside className="levels" aria-label="Niveles" data-open={levelsOpen}>
+          <aside className="levels" aria-label={t('Niveles')} data-open={levelsOpen}>
             {/* With room this is a heading over a column. On a phone it is the
                 handle of a sheet: a tap raises the faders over the console and
                 another puts them away, so a fader is never more than one touch
@@ -1997,7 +2009,7 @@ function Surface({
               aria-expanded={levelsOpen}
               onClick={() => onLevelsOpen(!levelsOpen)}
             >
-              <h2 className="section">Niveles</h2>
+              <h2 className="section">{t('Niveles')}</h2>
               <Icon name={levelsOpen ? 'chevronDown' : 'chevronUp'} size={18} />
             </button>
             {levelGroups.map((group, index) => (
@@ -2084,7 +2096,7 @@ function Surface({
 
       {editing && dragging !== null && (
         <div className="row newrow" data-active={dropAt !== null && dropAt.rowIndex >= rows.length}>
-          <DropSlot wide onDrop={() => onDrop(rows.length, null)} label="Nueva fila" />
+          <DropSlot wide onDrop={() => onDrop(rows.length, null)} label={t('Nueva fila')} />
         </div>
       )}
     </>
@@ -2113,7 +2125,7 @@ function DropSlot({
       data-wide={wide === true}
       onPointerUp={onDrop}
       onClick={onDrop}
-      aria-label={label ?? 'Soltar aquí'}
+      aria-label={label ?? t('Soltar aquí')}
     >
       {label}
     </button>
@@ -2315,7 +2327,7 @@ function Widget({
         <span>
           {widget.caption || widget.type}
           <br />
-          <small>{widget.id === undefined ? 'sin identificador' : widget.type}</small>
+          <small>{widget.id === undefined ? t('sin identificador') : widget.type}</small>
         </span>
       </button>
     )
@@ -2345,7 +2357,7 @@ function Widget({
           aria-pressed={active}
           onClick={() => desk.onAction(action)}
         >
-          {widget.caption || (action === 'Blackout' ? 'Blackout' : 'Parar todo')}
+          {widget.caption || (action === 'Blackout' ? 'Blackout' : t('Parar todo'))}
         </button>
       )
     }
@@ -2702,7 +2714,7 @@ function SpeedDial({
 
   return (
     <label className="widget fader speeddial" style={style} data-usable={usable}>
-      <span className="fader-caption">{widget.caption || 'Velocidad'}</span>
+      <span className="fader-caption">{widget.caption || t('Velocidad')}</span>
       <span className="fader-value num">
         {value < 1000 ? `${value} ms` : `${(value / 1000).toFixed(2)} s`}
         {count > 0 && <> · {count} fn</>}
@@ -2759,7 +2771,7 @@ function ClockFace({ widget, style }: { widget: VcWidget; style: React.CSSProper
       {widget.caption !== '' && <span className="clock-caption">{widget.caption}</span>}
       <span className="clock-face num">{face}</span>
       {(widget.schedules?.length ?? 0) > 0 && (
-        <span className="chip num" title="Programaciones de la agenda (corren en el daemon)">
+        <span className="chip num" title={t('Programaciones de la agenda (corren en el daemon)')}>
           <Icon name="clock" size={14} /> {widget.schedules?.length}
         </span>
       )}
@@ -2820,20 +2832,24 @@ function EmptyDesk({ visible, onView }: { visible: View[]; onView: (view: View) 
   const steps: { view: View; title: string; detail: string }[] = [
     {
       view: 'setup',
-      title: 'Patchea tus focos',
-      detail: 'Elige los modelos y dales una dirección DMX.',
+      title: t('Patchea tus focos'),
+      detail: t('Elige los modelos y dales una dirección DMX.'),
     },
-    { view: 'functions', title: 'Crea una escena', detail: 'Un look: qué canales, a qué valor.' },
+    {
+      view: 'functions',
+      title: t('Crea una escena'),
+      detail: t('Un look: qué canales, a qué valor.'),
+    },
     {
       view: 'console',
-      title: 'Ponla en un botón',
-      detail: 'Ordenar y Editar, aquí en la consola.',
+      title: t('Ponla en un botón'),
+      detail: t('Ordenar y Editar, aquí en la consola.'),
     },
   ]
   return (
-    <section className="empty-desk" aria-label="Mesa vacía">
-      <h1 className="screen-title">Una mesa vacía</h1>
-      <p className="hint">Tres pasos y el show tiene algo que tocar.</p>
+    <section className="empty-desk" aria-label={t('Mesa vacía')}>
+      <h1 className="screen-title">{t('Una mesa vacía')}</h1>
+      <p className="hint">{t('Tres pasos y el show tiene algo que tocar.')}</p>
       <ol className="list" data-inset="true">
         {steps
           .filter((step) => visible.includes(step.view))
@@ -2854,8 +2870,9 @@ function EmptyDesk({ visible, onView }: { visible: View[]; onView: (view: View) 
       </ol>
       {visible.includes('assistant') && (
         <p className="hint">
-          O cuéntaselo al Asistente (Ctrl+K) y que lo monte él: «seis PAR LED en el universo 1 y una
-          escena azul».
+          {t(
+            'O cuéntaselo al Asistente (Ctrl+K) y que lo monte él: «seis PAR LED en el universo 1 y una escena azul».',
+          )}
         </p>
       )}
     </section>
@@ -2870,7 +2887,7 @@ function FunctionList({
   onToggle: (id: number) => void
 }) {
   if (functions.length === 0) {
-    return <p className="empty">No hay ningún proyecto cargado.</p>
+    return <p className="empty">{t('No hay ningún proyecto cargado.')}</p>
   }
 
   return (
@@ -2937,17 +2954,17 @@ function Unlock({ onUnlock }: { onUnlock: () => void }) {
       type="button"
       className="unlock"
       style={{ '--held': held } as React.CSSProperties}
-      title="Mantén pulsado para salir del modo operador"
+      title={t('Mantén pulsado para salir del modo operador')}
       onPointerDown={start}
       onPointerUp={stop}
       onPointerLeave={stop}
       onPointerCancel={stop}
     >
       {held > 0 ? (
-        'Suelta para cancelar…'
+        t('Suelta para cancelar…')
       ) : (
         <>
-          <Icon name="lock" size={18} /> Operador
+          <Icon name="lock" size={18} /> {t('Operador')}
         </>
       )}
     </button>
@@ -2998,12 +3015,12 @@ function Settings({
       <header className="sheet-head">
         <h2>{t('Ajustes')}</h2>
         <button type="button" className="primary" onClick={onClose}>
-          Listo
+          {t('Listo')}
         </button>
       </header>
 
-      <section className="settings-group" aria-label="Apariencia">
-        <h3>Apariencia</h3>
+      <section className="settings-group" aria-label={t('Apariencia')}>
+        <h3>{t('Apariencia')}</h3>
         <div className="field">
           <span>{t('Tema')}</span>
           <Segmented
@@ -3013,18 +3030,18 @@ function Settings({
               {
                 value: 'light',
                 label: t('Claro'),
-                title: 'Para montar con luz: una oficina, de día',
+                title: t('Para montar con luz: una oficina, de día'),
               },
               {
                 value: 'grey',
                 label: t('Gris'),
-                title: 'Para la media luz: con la luz de trabajo encendida',
+                title: t('Para la media luz: con la luz de trabajo encendida'),
               },
-              { value: 'stage', label: t('Oscuro'), title: 'Para la función, a oscuras' },
+              { value: 'stage', label: t('Oscuro'), title: t('Para la función, a oscuras') },
               {
                 value: 'blackout',
                 label: t('Pase'),
-                title: 'Solo rojo, para no perder la vista en la oscuridad (Ctrl+Alt+P)',
+                title: t('Solo rojo, para no perder la vista en la oscuridad (Ctrl+Alt+P)'),
               },
             ]}
             onChange={onTheme}
@@ -3036,7 +3053,7 @@ function Settings({
         {theme === 'blackout' && (
           <label className="field">
             <span className="field-head">
-              Atenuar
+              {t('Atenuar')}
               <span className="num">{Math.round(dim * 100)}%</span>
             </span>
             <Slider
@@ -3044,7 +3061,7 @@ function Settings({
               max={60}
               step={5}
               value={Math.round(dim * 100)}
-              aria-label="Atenuar la pantalla"
+              aria-label={t('Atenuar la pantalla')}
               onChange={(e) => onDim(Number(e.target.value) / 100)}
             />
           </label>
@@ -3088,7 +3105,7 @@ function Settings({
                 <Icon name="devices" />
                 <span className="list-text">
                   <strong>{t('Dispositivos')}</strong>
-                  <span>Móviles y tabletas que llegan a la mesa, y cómo emparejar uno</span>
+                  <span>{t('Móviles y tabletas que llegan a la mesa, y cómo emparejar uno')}</span>
                 </span>
                 <Icon name="chevronRight" size={18} />
               </button>
@@ -3101,7 +3118,8 @@ function Settings({
 
       <p className="hint about">
         {/* The daemon's name IS OrchidLights; repeating it read as a stutter. */}
-        OrchidLights{about?.version ? ` · ${about.version}` : ''} · Apache-2.0 · motor QLC+ (fork)
+        OrchidLights{about?.version ? ` · ${about.version}` : ''} · Apache-2.0 ·{' '}
+        {t('motor QLC+ (fork)')}
       </p>
     </Sheet>
   )

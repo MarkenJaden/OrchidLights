@@ -13,6 +13,7 @@
  */
 
 import { useRef, useState } from 'react'
+import { t } from './i18n'
 import type { VcWidget } from './layout'
 
 export function XYPad({
@@ -48,9 +49,9 @@ export function XYPad({
     return (
       <div className="widget unsupported" style={style}>
         <span>
-          {widget.caption || 'XY pad'}
+          {widget.caption || t('XY pad')}
           <br />
-          <small>sin cabezas</small>
+          <small>{t('sin cabezas')}</small>
         </span>
       </div>
     )
@@ -63,7 +64,7 @@ export function XYPad({
         ref={surface}
         className="xypad-surface"
         role="application"
-        aria-label={`${widget.caption || 'XY pad'}: posición ${Math.round(position.x * 100)}, ${Math.round(position.y * 100)}`}
+        aria-label={`${widget.caption || t('XY pad')}: ${t('posición')} ${Math.round(position.x * 100)}, ${Math.round(position.y * 100)}`}
         data-dragging={dragging}
         onPointerDown={(e) => {
           // Capture so the drag survives the finger leaving the pad, which on
@@ -96,7 +97,9 @@ export function XYPad({
               type="button"
               className="chip"
               title={
-                preset.type === 'Position' ? 'Recuerda esta posición' : `Dispara ${preset.type}`
+                preset.type === 'Position'
+                  ? t('Recuerda esta posición')
+                  : `${t('Dispara')} ${preset.type}`
               }
               onClick={() => {
                 if (

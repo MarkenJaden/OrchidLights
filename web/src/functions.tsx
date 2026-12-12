@@ -23,6 +23,7 @@ import {
   type FunctionUsage,
   api,
 } from './api'
+import { t } from './i18n'
 import { TareaIA, useIA } from './ia'
 import { Icon } from './icons'
 import { Palettes } from './paletas'
@@ -150,20 +151,20 @@ export function Functions({
 
         <div className="fields">
           <label className="field grow-field">
-            <span>Buscar</span>
+            <span>{t('Buscar')}</span>
             <input
               value={search}
-              placeholder="Nombre de función"
+              placeholder={t('Nombre de función')}
               onChange={(e) => setSearch(e.target.value)}
             />
           </label>
           <label className="field">
-            <span>Filtrar</span>
+            <span>{t('Filtrar')}</span>
             <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-              <option value="">Todas</option>
-              {TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
+              <option value="">{t('Todas')}</option>
+              {TYPES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {t(item.label)}
                 </option>
               ))}
             </select>
@@ -176,19 +177,20 @@ export function Functions({
               setChecked(new Set())
             }}
           >
-            Selección
+            {t('Selección')}
           </button>
           {pilot && (
             <button
               type="button"
-              title="Qué funciones puede elegir el piloto automático, y cuándo"
+              title={t('Qué funciones puede elegir el piloto automático, y cuándo')}
               onClick={() => setPiloting(true)}
             >
-              Piloto{pilot.rules.length > 0 ? ` (${pilot.rules.length})` : ''}
+              {t('Piloto')}
+              {pilot.rules.length > 0 ? ` (${pilot.rules.length})` : ''}
             </button>
           )}
           <button type="button" className="primary" onClick={() => setCreating(true)}>
-            <Icon name="plus" size={18} /> Nueva función
+            <Icon name="plus" size={18} /> {t('Nueva función')}
           </button>
         </div>
 
@@ -203,19 +205,21 @@ export function Functions({
 
         {selecting && (
           <div className="fields batch-bar">
-            <span className="chip num">{checked.size} elegidas</span>
+            <span className="chip num">
+              {checked.size} {t('elegidas')}
+            </span>
             <label className="field grow-field">
-              <span>Nombre base / carpeta</span>
+              <span>{t('Nombre base / carpeta')}</span>
               <input
                 value={batchName}
-                placeholder="Tema o Bolo/Sábado"
+                placeholder={t('Tema o Bolo/Sábado')}
                 onChange={(e) => setBatchName(e.target.value)}
               />
             </label>
             <button
               type="button"
               disabled={checked.size === 0 || batchName.trim() === ''}
-              title="«Tema» sobre 3 funciones da Tema 1, Tema 2, Tema 3"
+              title={t('«Tema» sobre 3 funciones da Tema 1, Tema 2, Tema 3')}
               onClick={() => {
                 const base = batchName.trim()
                 const ids = functions.filter((f) => checked.has(f.id)).map((f) => f.id)
@@ -228,12 +232,12 @@ export function Functions({
                 }).catch(() => undefined)
               }}
             >
-              Renombrar numerando
+              {t('Renombrar numerando')}
             </button>
             <button
               type="button"
               disabled={checked.size === 0}
-              title="Crea un botón en la consola por cada función elegida, en un marco nuevo"
+              title={t('Crea un botón en la consola por cada función elegida, en un marco nuevo')}
               onClick={() => {
                 const ids = functions.filter((f) => checked.has(f.id)).map((f) => f.id)
                 run(async () => {
@@ -262,22 +266,26 @@ export function Functions({
                 }).catch(() => undefined)
               }}
             >
-              Crear botonera
+              {t('Crear botonera')}
             </button>
             {ia && (
               <button
                 type="button"
                 disabled={checked.size === 0}
-                title="La IA agrupa las elegidas, y da a cada botón su texto, su color y su acción"
+                title={t(
+                  'La IA agrupa las elegidas, y da a cada botón su texto, su color y su acción',
+                )}
                 onClick={() => setBoardWithAI(true)}
               >
-                Botonera con IA
+                {t('Botonera con IA')}
               </button>
             )}
             <button
               type="button"
               disabled={checked.size === 0}
-              title="Un marco con un fader de playback por función elegida: nivel = intensidad de la función"
+              title={t(
+                'Un marco con un fader de playback por función elegida: nivel = intensidad de la función',
+              )}
               onClick={() => {
                 const ids = [...checked]
                 run(async () => {
@@ -306,12 +314,12 @@ export function Functions({
                 }).catch(() => undefined)
               }}
             >
-              Crear faders
+              {t('Crear faders')}
             </button>
             <button
               type="button"
               disabled={checked.size === 0}
-              title="Mueve las elegidas a esa carpeta; vacío las saca a la raíz"
+              title={t('Mueve las elegidas a esa carpeta; vacío las saca a la raíz')}
               onClick={() => {
                 const folder = batchName.trim()
                 const ids = [...checked]
@@ -320,7 +328,7 @@ export function Functions({
                 }).catch(() => undefined)
               }}
             >
-              Mover a carpeta
+              {t('Mover a carpeta')}
             </button>
           </div>
         )}
@@ -350,7 +358,7 @@ export function Functions({
         )}
 
         {creating && (
-          <Sheet label="Nueva función" size="m" onClose={() => setCreating(false)}>
+          <Sheet label={t('Nueva función')} size="m" onClose={() => setCreating(false)}>
             <form
               className="sheet-form"
               onSubmit={(event) => {
@@ -365,36 +373,36 @@ export function Functions({
                 ).catch(() => undefined)
               }}
             >
-              <h2>Nueva función</h2>
+              <h2>{t('Nueva función')}</h2>
               <fieldset className="type-grid">
-                <legend>Tipo</legend>
-                {TYPES.map((t) => (
+                <legend>{t('Tipo')}</legend>
+                {TYPES.map((item) => (
                   <button
-                    key={t.value}
+                    key={item.value}
                     type="button"
-                    aria-pressed={type === t.value}
-                    onClick={() => setType(t.value)}
+                    aria-pressed={type === item.value}
+                    onClick={() => setType(item.value)}
                   >
-                    {t.label}
+                    {t(item.label)}
                   </button>
                 ))}
               </fieldset>
               <label className="field">
-                <span>Nombre</span>
+                <span>{t('Nombre')}</span>
                 <input
                   // biome-ignore lint/a11y/noAutofocus: the sheet exists to type this one name
                   autoFocus
                   value={name}
-                  placeholder="Nueva función"
+                  placeholder={t('Nueva función')}
                   onChange={(e) => setName(e.target.value)}
                 />
               </label>
               <div className="sheet-actions">
                 <button type="button" onClick={() => setCreating(false)}>
-                  Cancelar
+                  {t('Cancelar')}
                 </button>
                 <button type="submit" className="primary" disabled={name.trim() === ''}>
-                  Crear
+                  {t('Crear')}
                 </button>
               </div>
             </form>
@@ -403,12 +411,12 @@ export function Functions({
 
         <Palettes fixtures={fixtures} onError={setError} />
 
-        {functions.length === 0 && <p className="hint">Este proyecto no tiene funciones.</p>}
+        {functions.length === 0 && <p className="hint">{t('Este proyecto no tiene funciones.')}</p>}
 
         {byType.map((group) => (
           <div key={group.value} className="stack">
             <h3 className="group-title">
-              {group.label} ({group.items.length})
+              {t(group.label)} ({group.items.length})
             </h3>
             {group.folders.map(({ folder, items }) => (
               <div key={folder || '(raíz)'} className="stack">
@@ -464,7 +472,7 @@ export function Functions({
         ))}
 
         {visible.length === 0 && functions.length > 0 && (
-          <p className="hint">Nada responde a ese filtro.</p>
+          <p className="hint">{t('Nada responde a ese filtro.')}</p>
         )}
       </div>
 
@@ -473,7 +481,7 @@ export function Functions({
           {/* On a phone the editor is the whole screen, and this is the way
               back to the list -- where the hand expects it, top left. */}
           <button type="button" className="back-button" onClick={() => setSelected(null)}>
-            <Icon name="chevronLeft" size={18} /> Funciones
+            <Icon name="chevronLeft" size={18} /> {t('Funciones')}
           </button>
           {/* Keyed on the function: the editor's fields are uncontrolled, and
               without this the folder and the times of the function just left
@@ -566,13 +574,13 @@ function FunctionEditor({
           {fn.type} · #{fn.id}
         </span>
         <span className="spacer" />
-        <button type="button" onClick={onClose} aria-label="Cerrar">
+        <button type="button" onClick={onClose} aria-label={t('Cerrar')}>
           <Icon name="close" size={18} />
         </button>
       </header>
 
       <label className="field">
-        <span>Nombre</span>
+        <span>{t('Nombre')}</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -588,7 +596,8 @@ function FunctionEditor({
         {(['fadeIn', 'fadeOut', 'duration'] as const).map((key) => (
           <label className="field" key={key}>
             <span>
-              {key === 'fadeIn' ? 'Entrada' : key === 'fadeOut' ? 'Salida' : 'Duración'} (ms)
+              {key === 'fadeIn' ? t('Entrada') : key === 'fadeOut' ? t('Salida') : t('Duración')}{' '}
+              (ms)
             </span>
             <input
               type="number"
@@ -612,11 +621,11 @@ function FunctionEditor({
 
       <div className="fields">
         <label className="field grow-field">
-          <span>Carpeta</span>
+          <span>{t('Carpeta')}</span>
           <input
             key={fn.path ?? ''}
             defaultValue={fn.path ?? ''}
-            placeholder="(raíz) — o Bolo/Sábado"
+            placeholder={t('(raíz) — o Bolo/Sábado')}
             onBlur={(e) => {
               const folder = e.target.value.trim()
               if (folder !== (fn.path ?? ''))
@@ -625,35 +634,35 @@ function FunctionEditor({
           />
         </label>
         <label className="field">
-          <span>Orden</span>
+          <span>{t('Orden')}</span>
           <select
             value={fn.runOrder ?? 'loop'}
             onChange={(e) => apply(() => api.patchFunction(fn.id, { runOrder: e.target.value }))}
           >
-            <option value="loop">Bucle</option>
-            <option value="singleshot">Una vez</option>
-            <option value="pingpong">Ping-pong</option>
-            <option value="random">Aleatorio</option>
+            <option value="loop">{t('Bucle')}</option>
+            <option value="singleshot">{t('Una vez')}</option>
+            <option value="pingpong">{t('Ping-pong')}</option>
+            <option value="random">{t('Aleatorio')}</option>
           </select>
         </label>
         <label className="field">
-          <span>Dirección</span>
+          <span>{t('Sentido')}</span>
           <select
             value={fn.direction ?? 'forward'}
             onChange={(e) => apply(() => api.patchFunction(fn.id, { direction: e.target.value }))}
           >
-            <option value="forward">Adelante</option>
-            <option value="backward">Atrás</option>
+            <option value="forward">{t('Adelante')}</option>
+            <option value="backward">{t('Atrás')}</option>
           </select>
         </label>
         <label className="field">
-          <span>Tempo</span>
+          <span>{t('Tempo')}</span>
           <select
             value={fn.tempoType ?? 'time'}
             onChange={(e) => apply(() => api.patchFunction(fn.id, { tempoType: e.target.value }))}
           >
-            <option value="time">Tiempo (ms)</option>
-            <option value="beats">Beats</option>
+            <option value="time">{t('Tiempo (ms)')}</option>
+            <option value="beats">{t('Beats')}</option>
           </select>
         </label>
       </div>
@@ -760,23 +769,23 @@ function FunctionEditor({
             .catch(async (e) => {
               const reason = e instanceof Error ? e.message : String(e)
               const force = await dialogo.confirmar({
-                title: '¿Borrarla de todos modos?',
+                title: t('¿Borrarla de todos modos?'),
                 message: reason,
-                confirm: 'Borrar',
+                confirm: t('Borrar'),
                 destructive: true,
               })
               if (force) {
                 onRun(() => api.removeFunction(fn.id, true))
                   .then(() => {
                     onClose()
-                    onDeleted?.(`«${fn.name}» borrada`)
+                    onDeleted?.(`«${fn.name}» ${t('borrada')}`)
                   })
                   .catch(() => undefined)
               }
             })
         }}
       >
-        Eliminar función
+        {t('Eliminar función')}
       </button>
     </article>
   )
@@ -867,7 +876,7 @@ function EfxBody({
   return (
     <>
       <label className="field">
-        <span>Patrón</span>
+        <span>{t('Patrón')}</span>
         <select
           value={body.algorithm ?? ''}
           onChange={(e) => onApply(() => api.setBody(fn.id, { algorithm: e.target.value }))}
@@ -883,7 +892,7 @@ function EfxBody({
       <div className="fields">
         {(['width', 'height', 'xOffset', 'yOffset', 'rotation'] as const).map((key) => (
           <label className="field" key={key}>
-            <span>{GEOMETRY_LABELS[key]}</span>
+            <span>{t(GEOMETRY_LABELS[key] ?? key)}</span>
             <input
               type="number"
               min={0}
@@ -900,20 +909,22 @@ function EfxBody({
       </div>
 
       <label className="field">
-        <span>Propagación</span>
+        <span>{t('Propagación')}</span>
         <select
           value={body.propagation ?? 'Parallel'}
           onChange={(e) => onApply(() => api.setBody(fn.id, { propagation: e.target.value }))}
         >
-          <option value="Parallel">Paralela (todas a la vez)</option>
-          <option value="Serial">Serie (una tras otra)</option>
-          <option value="Asymmetric">Asimétrica</option>
+          <option value="Parallel">{t('Paralela (todas a la vez)')}</option>
+          <option value="Serial">{t('Serie (una tras otra)')}</option>
+          <option value="Asymmetric">{t('Asimétrica')}</option>
         </select>
       </label>
 
       <div className="field">
-        <span>Cabezas ({heads.length})</span>
-        {heads.length === 0 && <p className="hint">Este EFX no mueve ninguna cabeza.</p>}
+        <span>
+          {t('Cabezas')} ({heads.length})
+        </span>
+        {heads.length === 0 && <p className="hint">{t('Este EFX no mueve ninguna cabeza.')}</p>}
 
         {heads.length > 1 && (
           <div className="fields">
@@ -934,7 +945,7 @@ function EfxBody({
                 )
               }
             >
-              Repartir offsets
+              {t('Repartir offsets')}
             </button>
             <button
               type="button"
@@ -950,7 +961,7 @@ function EfxBody({
                 )
               }
             >
-              Offsets aleatorios
+              {t('Offsets aleatorios')}
             </button>
           </div>
         )}
@@ -964,8 +975,8 @@ function EfxBody({
                 min={0}
                 max={359}
                 className="step-time num"
-                title="Offset (grados)"
-                aria-label={`Offset de ${head.name}`}
+                title={t('Offset (grados)')}
+                aria-label={`${t('Offset de')} ${head.name}`}
                 key={String(head.offset ?? 0)}
                 defaultValue={head.offset ?? 0}
                 onBlur={(e) => {
@@ -992,11 +1003,11 @@ function EfxBody({
                     )
                   }
                 />
-                <span>inversa</span>
+                <span>{t('inversa')}</span>
               </label>
               <select
                 value={head.mode ?? 'Position'}
-                aria-label={`Modo de ${head.name}`}
+                aria-label={`${t('Modo de')} ${head.name}`}
                 onChange={(e) =>
                   onApply(() =>
                     api.setBody(fn.id, {
@@ -1005,13 +1016,13 @@ function EfxBody({
                   )
                 }
               >
-                <option value="Position">Posición</option>
+                <option value="Position">{t('Posición')}</option>
                 <option value="Dimmer">Dimmer</option>
                 <option value="RGB">RGB</option>
               </select>
               <button
                 type="button"
-                aria-label={`Quitar ${head.name}`}
+                aria-label={`${t('Quitar')} ${head.name}`}
                 onClick={() =>
                   onApply(() =>
                     api.setBody(fn.id, { fixtures: ids.filter((id) => id !== head.fixture) }),
@@ -1027,13 +1038,13 @@ function EfxBody({
         <div className="channel-add">
           <select
             value=""
-            aria-label="Añadir cabeza"
+            aria-label={t('Añadir cabeza')}
             onChange={(e) => {
               if (e.target.value === '') return
               onApply(() => api.setBody(fn.id, { fixtures: [...ids, Number(e.target.value)] }))
             }}
           >
-            <option value="">Añadir fixture…</option>
+            <option value="">{t('Añadir fixture…')}</option>
             {fixtures
               .filter((f) => !ids.includes(f.id))
               .map((f) => (
@@ -1046,7 +1057,7 @@ function EfxBody({
         {/* Changing the set stops the function first: EFX walks its fixture
             list on the timer thread every 20 ms, so editing it live is a
             use-after-free. Both desktop editors stop before touching it. */}
-        <p className="hint">Cambiar las cabezas para el efecto antes de tocarlas.</p>
+        <p className="hint">{t('Cambiar las cabezas para el efecto antes de tocarlas.')}</p>
       </div>
     </>
   )
@@ -1081,12 +1092,14 @@ function MatrixBody({
   return (
     <>
       <label className="field">
-        <span>Algoritmo ({algorithms.length})</span>
+        <span>
+          {t('Algoritmo')} ({algorithms.length})
+        </span>
         <select
           value={body.algorithm ?? ''}
           onChange={(e) => onApply(() => api.setBody(fn.id, { algorithm: e.target.value }))}
         >
-          <option value="">(ninguno)</option>
+          <option value="">{t('(ninguno)')}</option>
           {algorithms.map((a) => (
             <option key={a} value={a}>
               {a}
@@ -1096,14 +1109,14 @@ function MatrixBody({
       </label>
 
       <label className="field">
-        <span>Grupo</span>
+        <span>{t('Grupo')}</span>
         <select
           value={body.fixtureGroup ?? ''}
           onChange={(e) =>
             onApply(() => api.setBody(fn.id, { fixtureGroup: Number(e.target.value) }))
           }
         >
-          <option value="">(ninguno — esta matriz no emite nada)</option>
+          <option value="">{t('(ninguno — esta matriz no emite nada)')}</option>
           {groups.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
@@ -1138,26 +1151,26 @@ function MatrixBody({
 
       <div className="fields">
         <label className="field">
-          <span>Mezcla</span>
+          <span>{t('Mezcla')}</span>
           <select
             value={body.blendMode ?? 'Normal'}
             onChange={(e) => onApply(() => api.setBody(fn.id, { blendMode: e.target.value }))}
           >
             <option value="Normal">Normal</option>
-            <option value="Mask">Máscara</option>
-            <option value="Additive">Aditiva</option>
-            <option value="Subtractive">Sustractiva</option>
+            <option value="Mask">{t('Máscara')}</option>
+            <option value="Additive">{t('Aditiva')}</option>
+            <option value="Subtractive">{t('Sustractiva')}</option>
           </select>
         </label>
         <label className="field">
-          <span>Controla</span>
+          <span>{t('Controla')}</span>
           <select
             value={body.controlMode ?? 'RGB'}
             onChange={(e) => onApply(() => api.setBody(fn.id, { controlMode: e.target.value }))}
           >
-            <option value="RGB">Color (RGB)</option>
-            <option value="White">Blanco</option>
-            <option value="Amber">Ámbar</option>
+            <option value="RGB">{t('Color (RGB)')}</option>
+            <option value="White">{t('Blanco')}</option>
+            <option value="Amber">{t('Ámbar')}</option>
             <option value="UV">UV</option>
             <option value="Dimmer">Dimmer</option>
             <option value="Shutter">Shutter</option>
@@ -1166,17 +1179,17 @@ function MatrixBody({
         <span className="spacer" />
         <button
           type="button"
-          title="Congela la matriz en una escena + secuencia con los píxeles pintados"
+          title={t('Congela la matriz en una escena + secuencia con los píxeles pintados')}
           onClick={() => onApply(() => api.bakeMatrix(fn.id))}
         >
-          Congelar en secuencia
+          {t('Congelar en secuencia')}
         </button>
       </div>
 
       {body.text !== undefined && (
         <div className="fields">
           <label className="field grow-field">
-            <span>Texto</span>
+            <span>{t('Texto')}</span>
             <input
               key={body.text.content}
               defaultValue={body.text.content}
@@ -1186,7 +1199,7 @@ function MatrixBody({
             />
           </label>
           <label className="field">
-            <span>Animación</span>
+            <span>{t('Animación')}</span>
             <select
               value={body.text.animation}
               onChange={(e) =>
@@ -1206,7 +1219,9 @@ function MatrixBody({
       {body.image !== undefined && (
         <div className="fields">
           <label className="field grow-field">
-            <span>Imagen {body.image.file === '' ? '(ninguna)' : `· ${body.image.file}`}</span>
+            <span>
+              {t('Imagen')} {body.image.file === '' ? t('(ninguna)') : `· ${body.image.file}`}
+            </span>
             <input
               type="file"
               accept="image/png,image/jpeg,image/gif,image/bmp,image/webp"
@@ -1221,7 +1236,7 @@ function MatrixBody({
             />
           </label>
           <label className="field">
-            <span>Animación</span>
+            <span>{t('Animación')}</span>
             <select
               value={body.image.animation}
               onChange={(e) =>
@@ -1313,16 +1328,18 @@ function SceneValues({
 
   return (
     <div className="field">
-      <span>Valores ({values.length})</span>
+      <span>
+        {t('Valores')} ({values.length})
+      </span>
 
-      {values.length === 0 && <p className="hint">Esta escena no mueve ningún canal.</p>}
+      {values.length === 0 && <p className="hint">{t('Esta escena no mueve ningún canal.')}</p>}
 
       <ul className="channels">
         {values.map((value) => (
           <li key={`${value.fixture}-${value.channel}`}>
             <span>
               {value.fixtureName ?? `#${value.fixture}`} ·{' '}
-              {value.channelName ?? `canal ${value.channel + 1}`}
+              {value.channelName ?? `${t('canal')} ${value.channel + 1}`}
             </span>
             <Slider
               min={0}
@@ -1359,14 +1376,14 @@ function SceneValues({
         </select>
         <select
           value=""
-          aria-label="Añadir canal"
+          aria-label={t('Añadir canal')}
           disabled={detail === null}
           onChange={(e) => {
             if (e.target.value === '' || fixtureId === null) return
             onApply(() => api.setSceneValue(fn.id, fixtureId, Number(e.target.value), 255))
           }}
         >
-          <option value="">Añadir canal…</option>
+          <option value="">{t('Añadir canal…')}</option>
           {(detail?.channelList ?? []).map((c) => (
             <option key={c.index} value={c.index}>
               {c.index + 1}. {c.name}
@@ -1423,15 +1440,15 @@ function ChaserSteps({
   const mode = (key: 'fadeInMode' | 'fadeOutMode' | 'durationMode') => (
     <label className="field" key={key}>
       <span>
-        {key === 'fadeInMode' ? 'Entrada' : key === 'fadeOutMode' ? 'Salida' : 'Duración'}
+        {key === 'fadeInMode' ? t('Entrada') : key === 'fadeOutMode' ? t('Salida') : t('Duración')}
       </span>
       <select
         value={body[key] ?? 'common'}
         onChange={(e) => onApply(() => api.patchFunction(fn.id, { [key]: e.target.value }))}
       >
-        <option value="common">Común</option>
-        <option value="perstep">Por paso</option>
-        {key === 'durationMode' && <option value="default">Por defecto</option>}
+        <option value="common">{t('Común')}</option>
+        <option value="perstep">{t('Por paso')}</option>
+        {key === 'durationMode' && <option value="default">{t('Por defecto')}</option>}
       </select>
     </label>
   )
@@ -1440,7 +1457,9 @@ function ChaserSteps({
 
   return (
     <div className="field">
-      <span>Pasos ({steps.length})</span>
+      <span>
+        {t('Pasos')} ({steps.length})
+      </span>
 
       <div className="fields">
         {mode('fadeInMode')}
@@ -1448,11 +1467,11 @@ function ChaserSteps({
         {mode('durationMode')}
         <span className="spacer" />
         <button type="button" disabled={steps.length < 2} onClick={shuffle}>
-          Barajar
+          {t('Barajar')}
         </button>
       </div>
 
-      {steps.length === 0 && <p className="hint">Este chaser no tiene pasos.</p>}
+      {steps.length === 0 && <p className="hint">{t('Este chaser no tiene pasos.')}</p>}
 
       <ul className="channels chaser-steps">
         {steps.map((step) => (
@@ -1463,8 +1482,8 @@ function ChaserSteps({
               className="step-note"
               key={step.note ?? ''}
               defaultValue={step.note ?? ''}
-              placeholder="nota"
-              aria-label={`Nota del paso ${step.index + 1}`}
+              placeholder={t('nota')}
+              aria-label={`${t('Nota del paso')} ${step.index + 1}`}
               onBlur={(e) => {
                 const note = e.target.value.trim()
                 if (note !== (step.note ?? ''))
@@ -1481,12 +1500,12 @@ function ChaserSteps({
                   defaultValue={step[key]}
                   title={
                     key === 'fadeIn'
-                      ? 'Entrada (ms)'
+                      ? t('Entrada (ms)')
                       : key === 'hold'
-                        ? 'Espera (ms)'
-                        : 'Salida (ms)'
+                        ? t('Espera (ms)')
+                        : t('Salida (ms)')
                   }
-                  aria-label={`${key} del paso ${step.index + 1}`}
+                  aria-label={`${key} ${t('del paso')} ${step.index + 1}`}
                   onBlur={(e) => {
                     const value = Number(e.target.value)
                     if (value !== step[key])
@@ -1497,7 +1516,7 @@ function ChaserSteps({
             <button
               type="button"
               disabled={step.index === 0}
-              aria-label={`Subir paso ${step.index + 1}`}
+              aria-label={`${t('Subir paso')} ${step.index + 1}`}
               onClick={() => move(step.index, step.index - 1)}
             >
               <Icon name="arrowUp" />
@@ -1505,14 +1524,14 @@ function ChaserSteps({
             <button
               type="button"
               disabled={step.index === steps.length - 1}
-              aria-label={`Bajar paso ${step.index + 1}`}
+              aria-label={`${t('Bajar paso')} ${step.index + 1}`}
               onClick={() => move(step.index, step.index + 1)}
             >
               <Icon name="arrowDown" />
             </button>
             <button
               type="button"
-              aria-label={`Quitar paso ${step.index + 1}`}
+              aria-label={`${t('Quitar paso')} ${step.index + 1}`}
               onClick={() => onApply(() => api.removeChaserStep(fn.id, step.index))}
             >
               <Icon name="close" size={18} />
@@ -1524,7 +1543,7 @@ function ChaserSteps({
       <div className="channel-add">
         <select
           value=""
-          aria-label="Añadir paso"
+          aria-label={t('Añadir paso')}
           onChange={(e) => {
             if (e.target.value === '') return
             onApply(() =>
@@ -1532,7 +1551,7 @@ function ChaserSteps({
             )
           }}
         >
-          <option value="">Añadir paso…</option>
+          <option value="">{t('Añadir paso…')}</option>
           {candidates.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
@@ -1581,10 +1600,10 @@ function SequenceSteps({
   return (
     <div className="field">
       <span>
-        Vinculada a <strong>{body.sceneName}</strong> · {steps.length} pasos
+        {t('Vinculada a')} <strong>{body.sceneName}</strong> · {steps.length} {t('pasos')}
       </span>
 
-      {steps.length === 0 && <p className="hint">Esta secuencia no tiene pasos todavía.</p>}
+      {steps.length === 0 && <p className="hint">{t('Esta secuencia no tiene pasos todavía.')}</p>}
 
       <ul className="channels">
         {steps.map((step) => (
@@ -1596,12 +1615,12 @@ function SequenceSteps({
                 aria-expanded={open === step.index}
                 onClick={() => setOpen(open === step.index ? null : step.index)}
               >
-                {step.index + 1}. {step.name} · {(step.values ?? []).length} valores
+                {step.index + 1}. {step.name} · {(step.values ?? []).length} {t('valores')}
               </button>
               <span className="spacer" />
               <button
                 type="button"
-                aria-label={`Quitar paso ${step.index + 1}`}
+                aria-label={`${t('Quitar paso')} ${step.index + 1}`}
                 onClick={() => onApply(() => api.removeChaserStep(fn.id, step.index))}
               >
                 <Icon name="close" size={18} />
@@ -1613,13 +1632,13 @@ function SequenceSteps({
                 {(step.values ?? []).map((value) => (
                   <div key={`${value.fixture}-${value.channel}`} className="sequence-value">
                     <span>
-                      #{value.fixture} · canal {value.channel + 1}
+                      #{value.fixture} · {t('canal')} {value.channel + 1}
                     </span>
                     <Slider
                       min={0}
                       max={255}
                       defaultValue={value.value}
-                      aria-label={`Valor del canal ${value.channel + 1}`}
+                      aria-label={`${t('Valor del canal')} ${value.channel + 1}`}
                       onPointerUp={(e) =>
                         onApply(() =>
                           api.setSequenceStepValues(fn.id, step.index, [
@@ -1652,7 +1671,7 @@ function SequenceSteps({
                   </select>
                   <select
                     value=""
-                    aria-label="Añadir canal al paso"
+                    aria-label={t('Añadir canal al paso')}
                     disabled={detail === null}
                     onChange={(e) => {
                       if (e.target.value === '' || fixtureId === null) return
@@ -1663,7 +1682,7 @@ function SequenceSteps({
                       )
                     }}
                   >
-                    <option value="">Añadir canal…</option>
+                    <option value="">{t('Añadir canal…')}</option>
                     {(detail?.channelList ?? []).map((c) => (
                       <option key={c.index} value={c.index}>
                         {c.index + 1}. {c.name}
@@ -1684,7 +1703,7 @@ function SequenceSteps({
             onApply(() => api.addChaserStep(fn.id, { function: body.scene as number }))
           }
         >
-          + Añadir paso
+          {t('+ Añadir paso')}
         </button>
       )}
     </div>
@@ -1716,7 +1735,7 @@ function Organization({
   return (
     <div className="fields organization">
       <button type="button" onClick={() => onApply(() => api.cloneFunction(fn.id))}>
-        Clonar
+        {t('Clonar')}
       </button>
 
       {startup !== null && (
@@ -1730,7 +1749,7 @@ function Organization({
               onApply(() => api.patchProject({ startupFunction: on ? fn.id : -1 }))
             }}
           />
-          <span>Arrancar con el show</span>
+          <span>{t('Arrancar con el show')}</span>
         </label>
       )}
 
@@ -1743,17 +1762,17 @@ function Organization({
             .catch(() => setUsage(null))
         }
       >
-        ¿Dónde se usa?
+        {t('¿Dónde se usa?')}
       </button>
 
       {usage !== null && (
         <p className="hint usage">
           {usage.functions.length === 0 && usage.widgets.length === 0 && !usage.startup
-            ? 'Nada la usa: se puede borrar sin dejar huecos.'
+            ? t('Nada la usa: se puede borrar sin dejar huecos.')
             : [
                 ...usage.functions.map((f) => `${f.type} «${f.name}»`),
-                ...usage.widgets.map((w) => `${w.type} «${w.caption || '(sin título)'}»`),
-                ...(usage.startup ? ['el arranque del show'] : []),
+                ...usage.widgets.map((w) => `${w.type} «${w.caption || t('(sin título)')}»`),
+                ...(usage.startup ? [t('el arranque del show')] : []),
               ].join(' · ')}
         </p>
       )}
@@ -1805,7 +1824,7 @@ function ScriptBody({
 
   return (
     <div className="field">
-      <span>Programa</span>
+      <span>{t('Programa')}</span>
       <textarea
         rows={8}
         value={draft}
@@ -1818,7 +1837,7 @@ function ScriptBody({
       <div className="fields">
         <select
           value=""
-          aria-label="Insertar comando"
+          aria-label={t('Insertar comando')}
           onChange={(e) => {
             if (e.target.value === '') return
             setDraft((current) =>
@@ -1826,7 +1845,7 @@ function ScriptBody({
             )
           }}
         >
-          <option value="">Insertar comando…</option>
+          <option value="">{t('Insertar comando…')}</option>
           {COMMANDS.map((command) => (
             <option key={command} value={command}>
               {command}
@@ -1842,35 +1861,41 @@ function ScriptBody({
               .catch(() => setErrors(null))
           }
         >
-          Comprobar sintaxis
+          {t('Comprobar sintaxis')}
         </button>
         {ia && (
           <button
             type="button"
-            title="Cuéntale qué tiene que hacer el script y la IA escribe el programa"
+            title={t('Cuéntale qué tiene que hacer el script y la IA escribe el programa')}
             onClick={() => setWriting(true)}
           >
-            Escribir con IA
+            {t('Escribir con IA')}
           </button>
         )}
         {errors !== null && (
           <span className="hint" data-warn={errors.length > 0}>
             {errors.length === 0
-              ? 'Sin errores.'
-              : `El motor rechaza ${errors.length === 1 ? 'la línea' : 'las líneas'} ${errors.join(', ')}.`}
+              ? t('Sin errores.')
+              : `${t('El motor rechaza')} ${errors.length === 1 ? t('la línea') : t('las líneas')} ${errors.join(', ')}.`}
           </span>
         )}
       </div>
       {writing && ia && (
         <TareaIA
-          titulo="Escribir el script con IA"
+          titulo={t('Escribir el script con IA')}
           explicacion={
             draft.trim() === ''
-              ? 'Cuenta qué tiene que hacer y la IA escribe el programa, con las funciones y las fixtures de este proyecto. Lo comprueba el motor antes de guardarlo.'
-              : 'Cuenta qué tiene que hacer o qué hay que cambiar: la IA parte del programa que ya hay y lo entrega entero. Lo comprueba el motor antes de guardarlo.'
+              ? t(
+                  'Cuenta qué tiene que hacer y la IA escribe el programa, con las funciones y las fixtures de este proyecto. Lo comprueba el motor antes de guardarlo.',
+                )
+              : t(
+                  'Cuenta qué tiene que hacer o qué hay que cambiar: la IA parte del programa que ya hay y lo entrega entero. Lo comprueba el motor antes de guardarlo.',
+                )
           }
-          etiqueta="Qué tiene que hacer"
-          ejemplo="Arranca «Azul frontal», espera 10 segundos, pásalo a «Rojo» y repite hasta que lo pare"
+          etiqueta={t('Qué tiene que hacer')}
+          ejemplo={t(
+            'Arranca «Azul frontal», espera 10 segundos, pásalo a «Rojo» y repite hasta que lo pare',
+          )}
           obligatoria
           hacer={async (instruccion, control) => {
             const { scriptConIA } = await import('./encargos')
@@ -1899,7 +1924,7 @@ function ScriptBody({
             setDraft(programa)
             setErrors(null)
             const lines = programa.split('\n').length
-            return `Programa escrito: ${lines} ${lines === 1 ? 'línea' : 'líneas'}.`
+            return `${t('Programa escrito:')} ${lines} ${lines === 1 ? t('línea') : t('líneas')}.`
           }}
           onClose={() => setWriting(false)}
         />
@@ -1928,7 +1953,7 @@ function Waveform({ fn, source }: { fn: FunctionState; source: string }) {
   if (wave === null) return null
 
   return (
-    <div className="waveform" aria-label="Forma de onda">
+    <div className="waveform" aria-label={t('Forma de onda')}>
       {wave.map((peak, index) => (
         // The slot is the identity: 200 fixed buckets over the file.
         // biome-ignore lint/suspicious/noArrayIndexKey: the index is the bucket
@@ -1979,14 +2004,16 @@ function ScenePalettes({
 
   return (
     <div className="field">
-      <span>Palettes de la escena ({attached.length})</span>
+      <span>
+        {t('Palettes de la escena')} ({attached.length})
+      </span>
       <ul className="channels">
         {attached.map((palette) => (
           <li key={palette.id}>
             <span className="grow">{palette.name}</span>
             <button
               type="button"
-              aria-label={`Quitar palette ${palette.name}`}
+              aria-label={`${t('Quitar palette')} ${palette.name}`}
               onClick={() => put(attached.filter((p) => p.id !== palette.id).map((p) => p.id))}
             >
               <Icon name="close" size={18} />
@@ -1997,13 +2024,13 @@ function ScenePalettes({
       <div className="channel-add">
         <select
           value=""
-          aria-label="Añadir palette"
+          aria-label={t('Añadir palette')}
           onChange={(e) => {
             if (e.target.value === '') return
             put([...attached.map((p) => p.id), Number(e.target.value)])
           }}
         >
-          <option value="">Añadir palette…</option>
+          <option value="">{t('Añadir palette…')}</option>
           {available
             .filter((p) => !attached.some((a) => a.id === p.id))
             .map((p) => (
@@ -2100,7 +2127,7 @@ function ChannelTools({
 
   return (
     <details className="channel-tools">
-      <summary>Herramientas de canal</summary>
+      <summary>{t('Herramientas de canal')}</summary>
 
       <div className="fields">
         <label className="field">
@@ -2119,12 +2146,12 @@ function ChannelTools({
 
         {intensity.length > 0 && (
           <label className="field">
-            <span>Intensidad</span>
+            <span>{t('Intensidad')}</span>
             <Slider
               min={0}
               max={255}
               defaultValue={0}
-              aria-label="Intensidad del fixture"
+              aria-label={t('Intensidad del fixture')}
               onPointerUp={(e) =>
                 applyAll(
                   intensity.map((c) => ({
@@ -2142,7 +2169,7 @@ function ChannelTools({
             <span>Color</span>
             <input
               type="color"
-              aria-label="Color del fixture"
+              aria-label={t('Color del fixture')}
               onBlur={(e) => {
                 setLastColor(e.target.value)
                 applyColor(e.target.value)
@@ -2154,7 +2181,7 @@ function ChannelTools({
         {lastColor !== null && (
           <button
             type="button"
-            title="Guarda este color como palette reutilizable"
+            title={t('Guarda este color como palette reutilizable')}
             onClick={() =>
               onApply(() =>
                 api.createPalette({
@@ -2165,7 +2192,7 @@ function ChannelTools({
               )
             }
           >
-            Guardar como palette
+            {t('Guardar como palette')}
           </button>
         )}
       </div>
@@ -2174,14 +2201,16 @@ function ChannelTools({
         <div className="fields">
           {books.map((book) => (
             <label className="field grow-field" key={book.name}>
-              <span>Gelatinas · {book.name}</span>
+              <span>
+                {t('Gelatinas')} · {book.name}
+              </span>
               <select
                 value=""
                 onChange={(e) => {
                   if (e.target.value !== '') applyColor(e.target.value)
                 }}
               >
-                <option value="">— elegir gel —</option>
+                <option value="">{t('— elegir gel —')}</option>
                 {book.colors.map((color) => (
                   <option key={`${color.name}${color.rgb}`} value={color.rgb}>
                     {color.name} ({color.rgb})
@@ -2243,13 +2272,13 @@ function ChannelTools({
             type="button"
             onClick={() => applyAll(shutter.map((c) => ({ channel: c.index, value: 255 })))}
           >
-            Abierto
+            {t('Abierto')}
           </button>
           <button
             type="button"
             onClick={() => applyAll(shutter.map((c) => ({ channel: c.index, value: 0 })))}
           >
-            Cerrado
+            {t('Cerrado')}
           </button>
         </div>
       )}
@@ -2258,7 +2287,7 @@ function ChannelTools({
         <div className="fields">
           <button
             type="button"
-            title={`Copia los valores de este fixture en la escena a ${others.length} del mismo modelo`}
+            title={`${t('Copia los valores de este fixture en la escena a')} ${others.length} ${t('del mismo modelo')}`}
             onClick={() => {
               const mine = (body.values ?? []).filter((v) => v.fixture === fixtureId)
               if (mine.length === 0) return
@@ -2270,7 +2299,7 @@ function ChannelTools({
               })
             }}
           >
-            Copiar a los {others.length} del mismo modelo
+            {t('Copiar a los')} {others.length} {t('del mismo modelo')}
           </button>
         </div>
       )}
@@ -2296,9 +2325,11 @@ function Members({
 
   return (
     <div className="field">
-      <span>Miembros ({members.length})</span>
+      <span>
+        {t('Miembros')} ({members.length})
+      </span>
 
-      {members.length === 0 && <p className="hint">Esta colección está vacía.</p>}
+      {members.length === 0 && <p className="hint">{t('Esta colección está vacía.')}</p>}
 
       <ul className="channels">
         {members.map((member) => (
@@ -2306,7 +2337,7 @@ function Members({
             <span>{member.name}</span>
             <button
               type="button"
-              aria-label={`Quitar ${member.name}`}
+              aria-label={`${t('Quitar')} ${member.name}`}
               onClick={() =>
                 onApply(() =>
                   api.setMembers(
@@ -2325,13 +2356,13 @@ function Members({
       <div className="channel-add">
         <select
           value=""
-          aria-label="Añadir miembro"
+          aria-label={t('Añadir miembro')}
           onChange={(e) => {
             if (e.target.value === '') return
             onApply(() => api.setMembers(fn.id, [...ids, Number(e.target.value)]))
           }}
         >
-          <option value="">Añadir función…</option>
+          <option value="">{t('Añadir función…')}</option>
           {candidates.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
@@ -2374,21 +2405,21 @@ function AudioOutput({
 
   if (devices.canPlay === false) {
     return (
-      <p className="hint">{devices.silentBecause ?? 'Este daemon no puede reproducir audio.'}</p>
+      <p className="hint">{devices.silentBecause ?? t('Este daemon no puede reproducir audio.')}</p>
     )
   }
 
   return (
     <>
       <label className="field">
-        <span>Salida</span>
+        <span>{t('Salida')}</span>
         <select
           value={body.device ?? ''}
           onChange={(e) => onApply(() => api.setBody(fn.id, { device: e.target.value }))}
         >
           {/* Empty means the system default, which is a real choice and not the
               absence of one: a show that says nothing follows the machine. */}
-          <option value="">La que tenga el sistema</option>
+          <option value="">{t('La que tenga el sistema')}</option>
           {devices.outputs.map((name) => (
             <option key={name} value={name}>
               {name}
@@ -2402,8 +2433,8 @@ function AudioOutput({
           play rather than after. */}
       {body.device && !devices.outputs.includes(body.device) && (
         <p className="hint">
-          Esta salida («{body.device}») no está en esta máquina, así que sonará por la que tenga el
-          sistema.
+          {t('Esta salida')} («{body.device}»){' '}
+          {t('no está en esta máquina, así que sonará por la que tenga el sistema.')}
         </p>
       )}
     </>

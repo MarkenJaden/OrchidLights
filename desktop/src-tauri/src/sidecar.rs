@@ -163,7 +163,7 @@ impl Sidecar {
         if let Err(trouble) = std::fs::write(&path, format!("{}\n", self.base)) {
             // Not fatal: the desk works, only the shortcut is missing.
             eprintln!(
-                "orchidlights-desktop: no pude publicar la URL en {}: {trouble}",
+                "orchidlights-desktop: could not publish URL to {}: {trouble}",
                 path.display()
             );
             return;
@@ -194,13 +194,13 @@ impl Sidecar {
             // A child that already exited will never answer; say so now
             // rather than at the deadline.
             if let Some(code) = self.exit_code() {
-                return Err(format!("el daemon terminó al arrancar (código {code})"));
+                return Err(format!("daemon exited on startup (code {code})"));
             }
 
             std::thread::sleep(Duration::from_millis(150));
         }
 
-        Err("el daemon no respondió a tiempo".into())
+        Err("daemon did not respond in time".into())
     }
 
     /// The exit code if the child has finished, without blocking.

@@ -15,6 +15,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { type GrandMasterState, api } from './api'
+import { t } from './i18n'
 import { Icon } from './icons'
 import { Slider } from './slider'
 import { useDismiss } from './ui'
@@ -76,8 +77,8 @@ export function GrandMasterDock({
       <button
         type="button"
         className="gm-badge num"
-        title={`Grand Master · ${state.valueMode === 'Limit' ? 'limita' : 'reduce'} · ${
-          state.channelMode === 'All' ? 'todos los canales' : 'intensidad'
+        title={`Grand Master · ${state.valueMode === 'Limit' ? t('limita') : t('reduce')} · ${
+          state.channelMode === 'All' ? t('todos los canales') : t('intensidad')
         }`}
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
@@ -103,23 +104,23 @@ export function GrandMasterDock({
 
           <div className="gm-modes">
             <label className="field">
-              <span>Valores</span>
+              <span>{t('Valores')}</span>
               <select
                 value={state.valueMode}
                 onChange={(e) => apply({ valueMode: e.target.value })}
               >
-                <option value="Reduce">Reducir (escala)</option>
-                <option value="Limit">Limitar (techo)</option>
+                <option value="Reduce">{t('Reducir (escala)')}</option>
+                <option value="Limit">{t('Limitar (techo)')}</option>
               </select>
             </label>
             <label className="field">
-              <span>Canales</span>
+              <span>{t('Canales')}</span>
               <select
                 value={state.channelMode}
                 onChange={(e) => apply({ channelMode: e.target.value })}
               >
-                <option value="Intensity">Solo intensidad</option>
-                <option value="All">Todos</option>
+                <option value="Intensity">{t('Solo intensidad')}</option>
+                <option value="All">{t('Todos')}</option>
               </select>
             </label>
           </div>
@@ -128,11 +129,11 @@ export function GrandMasterDock({
               like any button, learned the same way -- move the control. */}
           <div className="gm-input">
             <span className="field-head">
-              Control externo
+              {t('Control externo')}
               <span>
                 {state.input
-                  ? `U${state.input.universe} · canal ${state.input.channel}`
-                  : 'sin asignar'}
+                  ? `U${state.input.universe} · ${t('canal')} ${state.input.channel}`
+                  : t('sin asignar')}
               </span>
             </span>
             <div className="gm-input-buttons">
@@ -144,14 +145,14 @@ export function GrandMasterDock({
                   setListening((on) => !on)
                 }}
               >
-                {listening ? 'Esperando… mueve el control' : 'Aprender'}
+                {listening ? t('Esperando… mueve el control') : t('Aprender')}
               </button>
               <button
                 type="button"
                 disabled={state.input === null || state.input === undefined}
                 onClick={() => apply({ input: null })}
               >
-                Quitar
+                {t('Quitar')}
               </button>
             </div>
           </div>
@@ -187,7 +188,7 @@ export function StopAll({
         type="button"
         className="danger"
         disabled={running === 0}
-        title={running === 0 ? 'No hay funciones en marcha' : 'Parar todas las funciones'}
+        title={running === 0 ? t('No hay funciones en marcha') : t('Parar todas las funciones')}
         onClick={() => stop(0)}
       >
         STOP {running > 0 ? running : ''}
@@ -196,7 +197,7 @@ export function StopAll({
         type="button"
         className="danger stopall-more"
         disabled={running === 0}
-        aria-label="Parar con fundido"
+        aria-label={t('Parar con fundido')}
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
@@ -207,7 +208,7 @@ export function StopAll({
         <div className="stopall-menu">
           {FADES.map((fade) => (
             <button key={fade.ms} type="button" onClick={() => stop(fade.ms)}>
-              {fade.ms === 0 ? 'Parar ahora' : `Fundir ${fade.label} y parar`}
+              {fade.ms === 0 ? t('Parar ahora') : `${t('Fundir')} ${fade.label} ${t('y parar')}`}
             </button>
           ))}
         </div>
@@ -271,12 +272,12 @@ export function BpmDock({ beatTick }: { beatTick: number }) {
   return (
     <div
       className="bpm-dock"
-      title="Metrónomo del motor: los chasers en tempo Beats avanzan con él"
+      title={t('Metrónomo del motor: los chasers en tempo Beats avanzan con él')}
     >
       <button
         type="button"
         aria-pressed={running}
-        title={running ? 'Parar el metrónomo' : 'Arrancar el metrónomo'}
+        title={running ? t('Parar el metrónomo') : t('Arrancar el metrónomo')}
         onClick={() => write({ source: running ? 'none' : 'internal' })}
       >
         <span className="bpm-led" data-on={lit && running} aria-hidden="true" />
@@ -287,10 +288,10 @@ export function BpmDock({ beatTick }: { beatTick: number }) {
         min={1}
         max={500}
         value={state.bpm}
-        aria-label="Pulsos por minuto"
+        aria-label={t('Pulsos por minuto')}
         onChange={(e) => write({ bpm: Number(e.target.value) })}
       />
-      <button type="button" title="Marca el tempo a golpes" onClick={tap}>
+      <button type="button" title={t('Marca el tempo a golpes')} onClick={tap}>
         TAP
       </button>
     </div>

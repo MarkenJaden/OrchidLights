@@ -20,6 +20,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type FixtureDetail, type FixtureState, type UniverseState, api } from './api'
+import { t } from './i18n'
 import { Icon } from './icons'
 import { Slider } from './slider'
 
@@ -148,7 +149,7 @@ export function Mesa({
     <div className="mesa">
       <header className="mesa-bar">
         <label className="field">
-          <span>Universo</span>
+          <span>{t('Universo')}</span>
           <select
             value={universe}
             onChange={(e) => {
@@ -164,10 +165,10 @@ export function Mesa({
           </select>
         </label>
 
-        <fieldset className="mesa-modes" aria-label="Vista">
+        <fieldset className="mesa-modes" aria-label={t('Vista')}>
           {(
             [
-              ['canales', 'Canales'],
+              ['canales', t('Canales')],
               ['fixtures', 'Fixtures'],
             ] as const
           ).map(([key, label]) => (
@@ -182,7 +183,7 @@ export function Mesa({
           ))}
         </fieldset>
 
-        <fieldset className="mesa-modes" aria-label="Formato de valor">
+        <fieldset className="mesa-modes" aria-label={t('Formato de valor')}>
           {(
             [
               ['dmx', 'DMX'],
@@ -201,7 +202,7 @@ export function Mesa({
         </fieldset>
 
         {mode === 'fixtures' && (
-          <fieldset className="mesa-modes" aria-label="Numeración de canales">
+          <fieldset className="mesa-modes" aria-label={t('Numeración de canales')}>
             {(
               [
                 ['abs', 'Abs'],
@@ -213,7 +214,9 @@ export function Mesa({
                 type="button"
                 aria-pressed={addressing === key}
                 title={
-                  key === 'abs' ? 'Direcciones DMX del universo' : 'Canal 1..n de cada fixture'
+                  key === 'abs'
+                    ? t('Direcciones DMX del universo')
+                    : t('Canal 1..n de cada fixture')
                 }
                 onClick={() => setAddressing(key)}
               >
@@ -225,7 +228,7 @@ export function Mesa({
 
         {mode === 'canales' && occupancy.fixtures.length > 0 && (
           <label className="field">
-            <span>Ir a</span>
+            <span>{t('Ir a')}</span>
             <select
               value=""
               onChange={(e) => {
@@ -234,7 +237,7 @@ export function Mesa({
                 setPage(Math.floor((address - 1) / PER_PAGE))
               }}
             >
-              <option value="">— fixture —</option>
+              <option value="">{t('— fixture —')}</option>
               {occupancy.fixtures.map((f) => (
                 <option key={f.id} value={f.address}>
                   {f.name} · {f.address}
@@ -246,14 +249,18 @@ export function Mesa({
 
         <span className="spacer" />
 
-        {heldCount > 0 && <span className="chip mesa-heldcount num">{heldCount} en mano</span>}
+        {heldCount > 0 && (
+          <span className="chip mesa-heldcount num">
+            {heldCount} {t('en mano')}
+          </span>
+        )}
         <button
           type="button"
           disabled={heldCount === 0}
-          title={heldCount === 0 ? 'La mesa no sujeta nada en este universo' : undefined}
+          title={heldCount === 0 ? t('La mesa no sujeta nada en este universo') : undefined}
           onClick={releaseUniverse}
         >
-          Soltar universo
+          {t('Soltar universo')}
         </button>
       </header>
 
@@ -271,7 +278,7 @@ export function Mesa({
                 className="mesa-channel"
                 data-held={holding}
                 data-band={occupant?.band ?? 'none'}
-                title={occupant ? `${occupant.fixture.name}` : 'Sin fixture'}
+                title={occupant ? `${occupant.fixture.name}` : t('Sin fixture')}
               >
                 <span className="mesa-address num">{address}</span>
                 <span className="mesa-value num">{fmt(value)}</span>
@@ -279,7 +286,7 @@ export function Mesa({
                   min={0}
                   max={255}
                   value={holding ? (heldHere[String(address)] ?? value) : value}
-                  aria-label={`Canal ${address}`}
+                  aria-label={`${t('Canal')} ${address}`}
                   onChange={(e) => setChannel(address, Number(e.target.value))}
                 />
                 {/* Only a held channel offers release: an X on every channel
@@ -289,8 +296,8 @@ export function Mesa({
                   <button
                     type="button"
                     className="mesa-release"
-                    aria-label={`Soltar canal ${address}`}
-                    title="Soltar: la función de debajo vuelve a mandar"
+                    aria-label={`${t('Soltar canal')} ${address}`}
+                    title={t('Soltar: la función de debajo vuelve a mandar')}
                     onClick={() => releaseChannel(address)}
                   >
                     <Icon name="close" size={18} />
@@ -305,7 +312,9 @@ export function Mesa({
       {mode === 'fixtures' && (
         <div className="mesa-fixtures">
           {occupancy.fixtures.length === 0 && (
-            <p className="mesa-empty">Sin fixtures en este universo: no hay cajas que agrupar.</p>
+            <p className="mesa-empty">
+              {t('Sin fixtures en este universo: no hay cajas que agrupar.')}
+            </p>
           )}
           {occupancy.fixtures.map((fixture) => {
             const detail = details[fixture.id]
@@ -328,7 +337,7 @@ export function Mesa({
                         type="button"
                         className="mesa-fxchannel"
                         data-held={heldHere[String(address)] !== undefined}
-                        title={`${name ?? `Canal ${index + 1}`} · DMX ${address}`}
+                        title={`${name ?? `${t('Canal')} ${index + 1}`} · DMX ${address}`}
                         onClick={() => {
                           setMode('canales')
                           setPage(Math.floor((address - 1) / PER_PAGE))
@@ -350,7 +359,7 @@ export function Mesa({
 
       <footer className="mesa-foot">
         {mode === 'canales' && (
-          <nav className="mesa-pages" aria-label="Páginas de canales">
+          <nav className="mesa-pages" aria-label={t('Páginas de canales')}>
             {Array.from({ length: pageCount }, (_, i) => (
               <button
                 key={`p${i * PER_PAGE}`}
@@ -369,7 +378,7 @@ export function Mesa({
             ref={commandField}
             value={command}
             placeholder="1 THRU 10 AT FULL"
-            aria-label="Orden de teclado"
+            aria-label={t('Orden de teclado')}
             onChange={(e) => setCommand(e.target.value.toUpperCase())}
             onKeyDown={(e) => {
               if (e.key === 'Enter') send()
@@ -399,7 +408,7 @@ export function Mesa({
         </div>
 
         {history.length > 0 && (
-          <div className="mesa-history" aria-label="Órdenes recientes">
+          <div className="mesa-history" aria-label={t('Órdenes recientes')}>
             {/* Deduplicated so the command itself can be the key -- and a
                 history where "FULL, FULL, FULL" collapses to one chip is the
                 better history anyway. */}

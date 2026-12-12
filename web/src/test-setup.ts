@@ -8,7 +8,14 @@
  */
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, beforeEach } from 'vitest'
+
+/* Existing component tests were written against the Spanish source strings.
+   Pinning 'es' here preserves their assertions while verifying `t(...)` wiring;
+   i18n.test.ts stubs its own fresh storage to verify English-by-default. */
+beforeEach(() => {
+  if (typeof localStorage !== 'undefined') localStorage.setItem('orchid.lang', 'es')
+})
 
 /* Unmount between tests: a component left mounted keeps its timers and its
    subscriptions, and the leak shows up as another test's flake. */

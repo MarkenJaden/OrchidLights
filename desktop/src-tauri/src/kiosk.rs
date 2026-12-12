@@ -18,7 +18,7 @@ use std::io::Write;
 use std::path::Path;
 
 /// How the kiosk shows up in the device list, on the remote screen.
-const KIOSK_NAME: &str = "Kiosko de este equipo";
+const KIOSK_NAME: &str = "This machine's kiosk";
 
 /// An operate key for the kiosk window, or None when none could be had.
 pub fn operator_key(base: &str, master: &str, user_dir: &Path) -> Option<String> {
@@ -47,7 +47,7 @@ pub fn operator_key(base: &str, master: &str, user_dir: &Path) -> Option<String>
 
     if let Err(error) = keep(&path, &key) {
         // Usable for this run; the next one pairs again and cleans up.
-        eprintln!("orchidlights-desktop: no pude guardar la llave del kiosko: {error}");
+        eprintln!("orchidlights-desktop: could not save kiosk key: {error}");
     }
     Some(key)
 }

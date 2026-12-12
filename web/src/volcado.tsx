@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { type FunctionState, api } from './api'
+import { t } from './i18n'
 import { Icon } from './icons'
 import { useDismiss } from './ui'
 
@@ -74,7 +75,7 @@ export function DumpButton({
       .then((result) => {
         setOpen(false)
         setName('')
-        onDone(`Volcado: ${result.written} valores a la escena #${result.scene}`)
+        onDone(`${t('Volcado')}: ${result.written} ${t('valores a la escena')} #${result.scene}`)
       })
       .catch((e: unknown) => onError(e instanceof Error ? e.message : String(e)))
   }
@@ -87,8 +88,8 @@ export function DumpButton({
         disabled={count === 0}
         title={
           count === 0
-            ? 'La mesa no sujeta nada que una escena pueda decir'
-            : 'Volcar lo sujeto a una escena'
+            ? t('La mesa no sujeta nada que una escena pueda decir')
+            : t('Volcar lo sujeto a una escena')
         }
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
@@ -100,26 +101,29 @@ export function DumpButton({
       {open && (
         <div className="dump-panel">
           <p className="dump-lead">
-            {count} valores listos para volcar
+            {count} {t('valores listos para volcar')}
             {bare > 0 && (
               <>
                 {' '}
-                · <strong>{bare} quedan fuera</strong> (canales sin fixture: una escena no tiene
-                palabras para ellos)
+                ·{' '}
+                <strong>
+                  {bare} {t('quedan fuera')}
+                </strong>{' '}
+                ({t('canales sin fixture: una escena no tiene palabras para ellos')})
               </>
             )}
           </p>
 
           <label className="field">
-            <span>Destino</span>
+            <span>{t('Destino')}</span>
             <select
               value={target === 'new' ? 'new' : String(target)}
               onChange={(e) => setTarget(e.target.value === 'new' ? 'new' : Number(e.target.value))}
             >
-              <option value="new">Escena nueva</option>
+              <option value="new">{t('Escena nueva')}</option>
               {scenes.map((scene) => (
                 <option key={scene.id} value={scene.id}>
-                  Sobre «{scene.name}»
+                  {t('Sobre')} «{scene.name}»
                 </option>
               ))}
             </select>
@@ -127,8 +131,12 @@ export function DumpButton({
 
           {target === 'new' && (
             <label className="field">
-              <span>Nombre</span>
-              <input value={name} placeholder="Volcado" onChange={(e) => setName(e.target.value)} />
+              <span>{t('Nombre')}</span>
+              <input
+                value={name}
+                placeholder={t('Volcado')}
+                onChange={(e) => setName(e.target.value)}
+              />
             </label>
           )}
 
@@ -138,12 +146,12 @@ export function DumpButton({
               checked={nonZeroOnly}
               onChange={(e) => setNonZeroOnly(e.target.checked)}
             />
-            Solo valores distintos de cero
+            {t('Solo valores distintos de cero')}
           </label>
 
           {available.length > 1 && (
             <fieldset className="dump-groups">
-              <legend>Tipos de canal (todos si no eliges)</legend>
+              <legend>{t('Tipos de canal (todos si no eliges)')}</legend>
               {available.map((group) => (
                 <label key={group} className="dump-check">
                   <input
@@ -155,14 +163,14 @@ export function DumpButton({
                       )
                     }
                   />
-                  {GROUP_LABELS[group] ?? group}
+                  {t(GROUP_LABELS[group] ?? group)}
                 </label>
               ))}
             </fieldset>
           )}
 
           <button type="button" className="dump-go" onClick={record}>
-            Volcar
+            {t('Volcar')}
           </button>
         </div>
       )}

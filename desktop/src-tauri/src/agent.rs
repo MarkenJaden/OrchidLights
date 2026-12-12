@@ -43,8 +43,8 @@ pub fn hand_over_if_asked() {
 fn hand_to_launcher(tool: &str, args: &[OsString]) -> ! {
     let Some(launcher) = find(tool) else {
         eprintln!(
-            "orchidlights: este paquete no lleva {tool}. Lo traen el .deb y el AppImage \
-             de escritorio; desde el repositorio, node mcp/dist/{}.js",
+            "orchidlights: this package does not include {tool}. It comes with the desktop .deb and AppImage; \
+             from the repository run: node mcp/dist/{}.js",
             if tool == "orchidctl" { "cli" } else { "mcp" }
         );
         std::process::exit(1);
@@ -58,7 +58,7 @@ fn hand_to_launcher(tool: &str, args: &[OsString]) -> ! {
     // exec only returns on failure.
     let error = command.exec();
     eprintln!(
-        "orchidlights: no pude ceder a {}: {error}",
+        "orchidlights: failed to exec {}: {error}",
         launcher.display()
     );
     std::process::exit(1);
@@ -71,14 +71,14 @@ fn run_with_node(tool: &str, args: &[OsString]) -> ! {
         .map(|root| crate::layout::agent_dir(&root).join(format!("{tool}.mjs")))
         .filter(|path| path.is_file());
     let Some(bundle) = bundle else {
-        eprintln!("orchidlights: esta instalación no lleva {tool}.mjs");
+        eprintln!("orchidlights: this installation does not include {tool}.mjs");
         std::process::exit(1);
     };
 
     let Some(node) = node() else {
         eprintln!(
-            "orchidlights: --mcp y --ctl necesitan Node.js 18 o posterior, y no lo \
-             encuentro. Instálalo desde https://nodejs.org y vuelve a probar."
+            "orchidlights: --mcp and --ctl require Node.js 18 or later, which was not found. \
+             Install it from https://nodejs.org and try again."
         );
         std::process::exit(1);
     };

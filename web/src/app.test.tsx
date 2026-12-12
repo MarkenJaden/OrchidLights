@@ -167,6 +167,7 @@ beforeEach(() => {
   // Theme, operator mode and scale persist on purpose; a test must not
   // inherit the previous test's operator lock.
   window.localStorage.clear()
+  window.localStorage.setItem('orchid.lang', 'es')
   window.history.replaceState(null, '', '/')
   stubFetch()
 })

@@ -32,7 +32,7 @@ pub fn resolve(resource_dir: Option<PathBuf>) -> Result<Layout, String> {
         }
     }
 
-    Err("no hay daemon: ni recursos empaquetados ni ORCHID_SIDECAR apuntando a un build".into())
+    Err("no daemon found: neither packaged resources nor ORCHID_SIDECAR pointing to a build".into())
 }
 
 #[cfg(target_os = "windows")]
@@ -90,7 +90,7 @@ pub fn agent_dir(root: &Path) -> PathBuf {
 fn development(daemon: &Path) -> Result<Layout, String> {
     if !daemon.exists() {
         return Err(format!(
-            "ORCHID_SIDECAR apunta a {} y no existe",
+            "ORCHID_SIDECAR points to {} which does not exist",
             daemon.display()
         ));
     }
@@ -103,7 +103,7 @@ fn development(daemon: &Path) -> Result<Layout, String> {
     let repo = daemon
         .ancestors()
         .nth(4)
-        .ok_or("ORCHID_SIDECAR no parece estar dentro de un árbol de build")?;
+        .ok_or("ORCHID_SIDECAR does not appear to be inside a build tree")?;
 
     let fixtures = env_dir("ORCHID_FIXTURE_DIR", repo.join("resources/fixtures"))?;
     let web = env_dir("ORCHID_WEB_DIR", repo.join("web/dist"))?;
@@ -115,14 +115,14 @@ fn development(daemon: &Path) -> Result<Layout, String> {
         match std::env::var("ORCHID_PLUGIN_DIR") {
             Ok(dir) => PathBuf::from(dir),
             Err(_) => return Err(
-                "falta ORCHID_PLUGIN_DIR: los plugins de salida necesitan un directorio plano; \
-                 genera uno con desktop/scripts/dev-plugin-dir.sh"
+                "missing ORCHID_PLUGIN_DIR: output plugins require a flat directory; \
+                 generate one with desktop/scripts/dev-plugin-dir.sh"
                     .into(),
             ),
         };
     if !plugins.is_dir() {
         return Err(format!(
-            "ORCHID_PLUGIN_DIR {} no es un directorio",
+            "ORCHID_PLUGIN_DIR {} is not a directory",
             plugins.display()
         ));
     }
@@ -142,7 +142,7 @@ fn env_dir(name: &str, fallback: PathBuf) -> Result<PathBuf, String> {
     if dir.is_dir() {
         Ok(dir)
     } else {
-        Err(format!("{name}: {} no existe", dir.display()))
+        Err(format!("{name}: {} does not exist", dir.display()))
     }
 }
 
@@ -151,9 +151,9 @@ fn env_dir(name: &str, fallback: PathBuf) -> Result<PathBuf, String> {
 /// "where do I look" has one answer.
 pub fn user_dir() -> Result<PathBuf, String> {
     let dir = home()
-        .ok_or("sin directorio de usuario")?
+        .ok_or("missing user home directory")?
         .join(".orchidlights");
-    std::fs::create_dir_all(&dir).map_err(|e| format!("no puedo crear {}: {e}", dir.display()))?;
+    std::fs::create_dir_all(&dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
     Ok(dir)
 }
 

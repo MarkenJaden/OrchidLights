@@ -26,6 +26,7 @@ import {
   type FunctionState,
   api,
 } from './api'
+import { t } from './i18n'
 import { TareaIA, useIA } from './ia'
 import { Icon } from './icons'
 import { Segmented, Sheet, useDismiss } from './ui'
@@ -104,8 +105,8 @@ export function PilotDock({
         data-parked={state.armed && state.parked}
         title={
           state.armed
-            ? 'Piloto automático armado: cambia looks, colores y posiciones con la música'
-            : 'Armar el piloto automático'
+            ? t('Piloto automático armado: cambia looks, colores y posiciones con la música')
+            : t('Armar el piloto automático')
         }
         onClick={() => setState({ armed: !state.armed })}
       >
@@ -114,7 +115,7 @@ export function PilotDock({
       <button
         type="button"
         className="pilot-more"
-        aria-label="Piloto automático: capas y música"
+        aria-label={t('Piloto automático: capas y música')}
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
@@ -123,7 +124,7 @@ export function PilotDock({
 
       {open && (
         // biome-ignore lint/a11y/useSemanticElements: a popover under its button, not a modal; a <dialog> would take the page away
-        <div className="pilot-panel" role="group" aria-label="Piloto automático">
+        <div className="pilot-panel" role="group" aria-label={t('Piloto automático')}>
           <div className="pilot-music">
             <div className="pilot-count">
               <strong className="num">{clock.bpm}</strong>
@@ -135,48 +136,50 @@ export function PilotDock({
                 ))}
               </span>
               <span className="hint num">
-                compás {barNow}/{clock.barsPerPhrase}
+                {t('compás')} {barNow}/{clock.barsPerPhrase}
               </span>
             </div>
 
             <div
               className="pilot-energy"
               role="meter"
-              aria-label="Energía de la música"
+              aria-label={t('Energía de la música')}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(clock.energy * 100)}
-              aria-valuetext={LEVEL_LABEL[clock.level]}
+              aria-valuetext={t(LEVEL_LABEL[clock.level])}
             >
               <span style={{ width: `${Math.round(clock.energy * 100)}%` }} />
             </div>
 
             <Segmented
-              label="Energía"
+              label={t('Energía')}
               size="s"
               value={clock.manualLevel ?? 'measured'}
               options={[
                 {
                   value: 'measured',
-                  label: clock.hearing ? `Medida · ${LEVEL_LABEL[clock.level]}` : 'Medida',
-                  title: 'La energía la mide el audio',
+                  label: clock.hearing
+                    ? `${t('Medida')} · ${t(LEVEL_LABEL[clock.level])}`
+                    : t('Medida'),
+                  title: t('La energía la mide el audio'),
                 },
                 ...LEVELS.map((level) => ({
                   value: level,
-                  label: LEVEL_LABEL[level],
-                  title: `Fijar la energía en ${LEVEL_LABEL[level].toLowerCase()}`,
+                  label: t(LEVEL_LABEL[level]),
+                  title: `${t('Fijar la energía en')} ${t(LEVEL_LABEL[level]).toLowerCase()}`,
                 })),
               ]}
               onChange={(value) => setState({ energy: value === 'measured' ? null : value })}
             />
 
             <Segmented
-              label="De dónde viene el pulso"
+              label={t('De dónde viene el pulso')}
               size="s"
               value={clock.source === 'audio' ? 'audio' : 'internal'}
               options={[
-                { value: 'internal', label: 'Metrónomo' },
-                { value: 'audio', label: 'Audio', title: 'El beat lo marca la música' },
+                { value: 'internal', label: t('Metrónomo') },
+                { value: 'audio', label: 'Audio', title: t('El beat lo marca la música') },
               ]}
               onChange={(source) =>
                 act(api.setBeat({ source }), (answer) =>
@@ -187,11 +190,11 @@ export function PilotDock({
 
             {clock.unavailable && (
               <p className="hint" title={clock.unavailable}>
-                La mesa no tiene entrada de audio: la energía se fija a mano.
+                {t('La mesa no tiene entrada de audio: la energía se fija a mano.')}
               </p>
             )}
             {state.armed && state.parked && (
-              <p className="hint">No suena música: el piloto espera a que vuelva.</p>
+              <p className="hint">{t('No suena música: el piloto espera a que vuelva.')}</p>
             )}
           </div>
 
@@ -209,23 +212,25 @@ export function PilotDock({
                     aria-pressed={layer.enabled}
                     title={
                       layer.enabled
-                        ? `${LAYER_LABEL[name]}: la lleva el piloto. Pulsa para llevarla tú.`
-                        : `${LAYER_LABEL[name]}: la llevas tú. Pulsa para dársela al piloto.`
+                        ? `${t(LAYER_LABEL[name])}: ${t('la lleva el piloto. Pulsa para llevarla tú.')}`
+                        : `${t(LAYER_LABEL[name])}: ${t('la llevas tú. Pulsa para dársela al piloto.')}`
                     }
                     onClick={() => setState({ layers: { [name]: !layer.enabled } })}
                   >
-                    {LAYER_LABEL[name]}
+                    {t(LAYER_LABEL[name])}
                   </button>
                   <span className="pilot-layer-now">
                     {layer.held > 0 ? (
-                      <span className="chip">tuya {layer.held} compases</span>
+                      <span className="chip">
+                        {t('tuya')} {layer.held} {t('compases')}
+                      </span>
                     ) : playing !== null ? (
                       <>
                         <span className="pilot-playing">{playing}</span>
                         <span className="hint num">{layer.bars ?? 0} c.</span>
                       </>
                     ) : ruled === 0 ? (
-                      <span className="hint">sin funciones marcadas</span>
+                      <span className="hint">{t('sin funciones marcadas')}</span>
                     ) : null}
                   </span>
                   {(name === 'look' || name === 'color' || name === 'position') && (
@@ -233,8 +238,8 @@ export function PilotDock({
                       type="button"
                       className="icon-button"
                       disabled={!state.armed || !layer.enabled}
-                      aria-label={`Siguiente ${LAYER_LABEL[name].toLowerCase()}`}
-                      title="Que cambie en el siguiente compás"
+                      aria-label={`${t('Siguiente')} ${t(LAYER_LABEL[name]).toLowerCase()}`}
+                      title={t('Que cambie en el siguiente compás')}
                       onClick={() => act(api.autoNext(name), (answer) => onPilot(answer))}
                     >
                       <Icon name="next" size={18} />
@@ -249,30 +254,31 @@ export function PilotDock({
             <button
               type="button"
               disabled={!state.armed}
-              title="Que cambien las tres capas en el siguiente compás"
+              title={t('Que cambien las tres capas en el siguiente compás')}
               onClick={() => act(api.autoNext(), (answer) => onPilot(answer))}
             >
-              Siguiente
+              {t('Siguiente')}
             </button>
             <button
               type="button"
-              title="El detector encuentra el pulso, no dónde empieza el compás: díselo tú"
+              title={t('El detector encuentra el pulso, no dónde empieza el compás: díselo tú')}
               onClick={() => act(api.autoDownbeat(), (answer) => onPilot(answer))}
             >
-              Uno aquí
+              {t('Uno aquí')}
             </button>
           </div>
 
           {rules.length === 0 && (
             <p className="hint">
-              Ninguna función tiene regla todavía, así que el piloto no tiene entre qué elegir. Se
-              marcan en Funciones → Piloto.
+              {t(
+                'Ninguna función tiene regla todavía, así que el piloto no tiene entre qué elegir. Se marcan en Funciones → Piloto.',
+              )}
             </p>
           )}
           {rules.length > 0 && settings.manualHold > 0 && (
             <p className="hint">
-              Si pulsas algo a mano, el piloto te deja esa capa {settings.manualHold} compases. STOP
-              lo desarma.
+              {t('Si pulsas algo a mano, el piloto te deja esa capa')} {settings.manualHold}{' '}
+              {t('compases. STOP lo desarma.')}
             </p>
           )}
         </div>
@@ -324,18 +330,26 @@ export function PilotRule({
   }
 
   return (
-    <section className="pilot-rule" aria-label="Piloto automático">
-      <h3 className="group-title">Piloto automático</h3>
+    <section className="pilot-rule" aria-label={t('Piloto automático')}>
+      <h3 className="group-title">{t('Piloto automático')}</h3>
       <Segmented
-        label="Qué es para el piloto"
+        label={t('Qué es para el piloto')}
         size="s"
         value={rule?.role ?? 'none'}
         options={[
-          { value: 'none', label: 'Fuera', title: 'El piloto no la toca' },
-          { value: 'look', label: 'Look', title: 'Se arranca: una a la vez' },
-          { value: 'color', label: 'Color', title: 'Se deja encima del look, pisando su color' },
-          { value: 'position', label: 'Posición', title: 'Se arranca en su propia capa' },
-          { value: 'accent', label: 'Acento', title: 'Un golpe que dura lo que diga su mínimo' },
+          { value: 'none', label: t('Fuera'), title: t('El piloto no la toca') },
+          { value: 'look', label: 'Look', title: t('Se arranca: una a la vez') },
+          {
+            value: 'color',
+            label: 'Color',
+            title: t('Se deja encima del look, pisando su color'),
+          },
+          { value: 'position', label: t('Posición'), title: t('Se arranca en su propia capa') },
+          {
+            value: 'accent',
+            label: t('Acento'),
+            title: t('Un golpe que dura lo que diga su mínimo'),
+          },
         ]}
         onChange={(role) =>
           onRun(() =>
@@ -349,11 +363,11 @@ export function PilotRule({
       />
 
       {rule === undefined ? (
-        <p className="hint">Sin regla, esta función no existe para el piloto.</p>
+        <p className="hint">{t('Sin regla, esta función no existe para el piloto.')}</p>
       ) : (
         <div className="fields">
           <fieldset className="pilot-energy-pick">
-            <legend>Cuándo: energía</legend>
+            <legend>{t('Cuándo: energía')}</legend>
             {LEVELS.map((level) => {
               const on = rule.energy.includes(level)
               return (
@@ -372,28 +386,28 @@ export function PilotRule({
                     })
                   }
                 >
-                  {LEVEL_LABEL[level]}
+                  {t(LEVEL_LABEL[level])}
                 </button>
               )
             })}
           </fieldset>
 
           <label className="field">
-            <span>Entra en</span>
+            <span>{t('Entra en')}</span>
             <select
               value={rule.enter}
               onChange={(event) => write({ enter: event.target.value as AutoEnter })}
             >
               {ENTERS.map((enter) => (
                 <option key={enter.value} value={enter.value}>
-                  {enter.label}
+                  {t(enter.label)}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="field">
-            <span>{rule.role === 'accent' ? 'Dura (compases)' : 'Mínimo (compases)'}</span>
+            <span>{rule.role === 'accent' ? t('Dura (compases)') : t('Mínimo (compases)')}</span>
             <input
               type="number"
               min={1}
@@ -406,7 +420,7 @@ export function PilotRule({
 
           {rule.role !== 'accent' && (
             <label className="field">
-              <span>Máximo (0: sin límite)</span>
+              <span>{t('Máximo (0: sin límite)')}</span>
               <input
                 type="number"
                 min={0}
@@ -419,7 +433,7 @@ export function PilotRule({
           )}
 
           <label className="field">
-            <span>Peso en el sorteo</span>
+            <span>{t('Peso en el sorteo')}</span>
             <select
               value={rule.weight}
               onChange={(event) => write({ weight: Number(event.target.value) })}
@@ -434,14 +448,14 @@ export function PilotRule({
 
           {rule.role === 'look' && (
             <label className="field">
-              <span>Tempo mientras suena</span>
+              <span>{t('Tempo mientras suena')}</span>
               <select
                 value={rule.speed}
                 onChange={(event) => write({ speed: Number(event.target.value) })}
               >
                 <option value={0.25}>÷4</option>
                 <option value={0.5}>÷2</option>
-                <option value={1}>Al beat</option>
+                <option value={1}>{t('Al beat')}</option>
                 <option value={2}>×2</option>
                 <option value={4}>×4</option>
               </select>
@@ -514,34 +528,41 @@ export function PilotTable({
   const { layers } = pilot.settings
 
   return (
-    <Sheet label="Piloto automático" size="l" onClose={onClose} className="pilot-sheet">
-      <h2>Piloto automático</h2>
+    <Sheet label={t('Piloto automático')} size="l" onClose={onClose} className="pilot-sheet">
+      <h2>{t('Piloto automático')}</h2>
       <p className="hint">
-        El piloto elige, en cada compás, entre las funciones que marques aquí. Lo que no tiene regla
-        no lo toca. Se arma con AUTO, en la barra del show.
+        {t(
+          'El piloto elige, en cada compás, entre las funciones que marques aquí. Lo que no tiene regla no lo toca. Se arma con AUTO, en la barra del show.',
+        )}
       </p>
       {error && <p className="editor-error">{error}</p>}
 
-      <section className="settings-group" aria-label="Reglas">
+      <section className="settings-group" aria-label={t('Reglas')}>
         <div className="pilot-table-head">
-          <h3 className="group-title">Reglas ({pilot.rules.length})</h3>
+          <h3 className="group-title">
+            {t('Reglas')} ({pilot.rules.length})
+          </h3>
           <div className="pilot-table-actions">
             <button
               type="button"
               disabled={busy || unmarked === 0}
-              title="Solo color es un color, solo pan y tilt una posición, solo shutter un acento; lo demás, un look. Se deshace de una vez."
+              title={t(
+                'Solo color es un color, solo pan y tilt una posición, solo shutter un acento; lo demás, un look. Se deshace de una vez.',
+              )}
               onClick={() => void propose()}
             >
-              Proponer {unmarked > 0 ? `las ${unmarked} sin marcar` : ''}
+              {unmarked > 0 ? `${t('Proponer las')} ${unmarked} ${t('sin marcar')}` : t('Proponer')}
             </button>
             {ia && (
               <button
                 type="button"
                 disabled={busy || unmarked === 0}
-                title="La IA mira qué es cada función sin marcar y le da capa, energía y cuándo entra. Se deshace de una vez."
+                title={t(
+                  'La IA mira qué es cada función sin marcar y le da capa, energía y cuándo entra. Se deshace de una vez.',
+                )}
                 onClick={() => setAsking(true)}
               >
-                Proponer con IA
+                {t('Proponer con IA')}
               </button>
             )}
           </div>
@@ -549,7 +570,7 @@ export function PilotTable({
 
         {asking && ia && (
           <TareaIA
-            titulo="Proponer con IA"
+            titulo={t('Proponer con IA')}
             explicacion={`La IA mira las ${unmarked} funciones sin marcar —su nombre, su carpeta y lo que escriben— y da a cada una su capa, con qué energía suena y cuándo entra. Las que no son del show las deja sin regla y dice por qué. Las reglas que ya hay no las toca.`}
             etiqueta="Qué debe tener en cuenta"
             ejemplo="Es una boda: nada de estrobos, y los looks de «Baile» solo con energía alta"
@@ -567,19 +588,19 @@ export function PilotTable({
         )}
 
         {candidates.length === 0 ? (
-          <p className="hint">Este proyecto no tiene funciones que marcar.</p>
+          <p className="hint">{t('Este proyecto no tiene funciones que marcar.')}</p>
         ) : (
           <table className="pilot-table">
             <thead>
               <tr>
-                <th scope="col">Función</th>
-                <th scope="col">Capa</th>
+                <th scope="col">{t('Función')}</th>
+                <th scope="col">{t('Capa')}</th>
                 {LEVELS.map((level) => (
                   <th scope="col" key={level}>
-                    {LEVEL_LABEL[level]}
+                    {t(LEVEL_LABEL[level])}
                   </th>
                 ))}
-                <th scope="col">Entra en</th>
+                <th scope="col">{t('Entra en')}</th>
               </tr>
             </thead>
             <tbody>
@@ -592,7 +613,7 @@ export function PilotTable({
                     </th>
                     <td>
                       <select
-                        aria-label={`Capa de ${fn.name}`}
+                        aria-label={`${t('Capa de')} ${fn.name}`}
                         value={rule?.role ?? ''}
                         onChange={(event) =>
                           run(() =>
@@ -605,7 +626,7 @@ export function PilotTable({
                         <option value="">—</option>
                         {(Object.keys(ROLE_LABEL) as AutoRole[]).map((role) => (
                           <option key={role} value={role}>
-                            {ROLE_LABEL[role]}
+                            {t(ROLE_LABEL[role])}
                           </option>
                         ))}
                       </select>
@@ -616,7 +637,7 @@ export function PilotTable({
                         <td key={level}>
                           <input
                             type="checkbox"
-                            aria-label={`${fn.name} con energía ${LEVEL_LABEL[level].toLowerCase()}`}
+                            aria-label={`${fn.name} ${t('con energía')} ${t(LEVEL_LABEL[level]).toLowerCase()}`}
                             checked={on}
                             disabled={rule === undefined || (on && rule.energy.length === 1)}
                             onChange={() =>
@@ -638,7 +659,7 @@ export function PilotTable({
                     })}
                     <td>
                       <select
-                        aria-label={`Cuándo entra ${fn.name}`}
+                        aria-label={`${t('Cuándo entra')} ${fn.name}`}
                         value={rule?.enter ?? ''}
                         disabled={rule === undefined}
                         onChange={(event) =>
@@ -654,7 +675,7 @@ export function PilotTable({
                         {rule === undefined && <option value="">—</option>}
                         {ENTERS.map((enter) => (
                           <option key={enter.value} value={enter.value}>
-                            {enter.label}
+                            {t(enter.label)}
                           </option>
                         ))}
                       </select>
@@ -666,35 +687,41 @@ export function PilotTable({
           </table>
         )}
         <p className="hint">
-          El mínimo y el máximo de compases, el peso y el tempo de cada una están en su editor.
+          {t(
+            'El mínimo y el máximo de compases, el peso y el tempo de cada una están en su editor.',
+          )}
         </p>
       </section>
 
-      <section className="settings-group" aria-label="Capas">
-        <h3 className="group-title">Capas</h3>
+      <section className="settings-group" aria-label={t('Capas')}>
+        <h3 className="group-title">{t('Capas')}</h3>
         <div className="pilot-layer-settings">
           {LAYERS.map((name) => (
             <div key={name} className="pilot-layer-setting">
               <button
                 type="button"
                 aria-pressed={layers[name].enabled}
-                title="Si el piloto decide en esta capa cuando se arma"
+                title={t('Si el piloto decide en esta capa cuando se arma')}
                 onClick={() => settings({ layers: { [name]: { enabled: !layers[name].enabled } } })}
               >
-                {LAYER_LABEL[name]}
+                {t(LAYER_LABEL[name])}
               </button>
               {layers[name].order !== undefined && (
                 <Segmented
-                  label={`Orden de ${LAYER_LABEL[name].toLowerCase()}`}
+                  label={`${t('Orden de')} ${t(LAYER_LABEL[name]).toLowerCase()}`}
                   size="s"
                   value={layers[name].order ?? 'random'}
                   options={[
                     {
                       value: 'random',
-                      label: 'Sorteo',
-                      title: 'Por peso, sin repetir la anterior',
+                      label: t('Sorteo'),
+                      title: t('Por peso, sin repetir la anterior'),
                     },
-                    { value: 'sequence', label: 'En orden', title: 'La siguiente de la lista' },
+                    {
+                      value: 'sequence',
+                      label: t('En orden'),
+                      title: t('La siguiente de la lista'),
+                    },
                   ]}
                   onChange={(order) =>
                     settings({ layers: { [name]: { enabled: layers[name].enabled, order } } })
@@ -706,39 +733,39 @@ export function PilotTable({
         </div>
       </section>
 
-      <section className="settings-group" aria-label="La cuenta">
-        <h3 className="group-title">La cuenta</h3>
+      <section className="settings-group" aria-label={t('La cuenta')}>
+        <h3 className="group-title">{t('La cuenta')}</h3>
         <div className="fields">
           <NumberField
-            label="Beats por compás"
+            label={t('Beats por compás')}
             value={pilot.settings.beatsPerBar}
             min={1}
             max={16}
             onCommit={(beatsPerBar) => settings({ beatsPerBar })}
           />
           <NumberField
-            label="Compases por frase"
+            label={t('Compases por frase')}
             value={pilot.settings.barsPerPhrase}
             min={1}
             max={64}
             onCommit={(barsPerPhrase) => settings({ barsPerPhrase })}
           />
           <NumberField
-            label="Compases que respeta tu pulsación"
+            label={t('Compases que respeta tu pulsación')}
             value={pilot.settings.manualHold}
             min={0}
             max={1024}
             onCommit={(manualHold) => settings({ manualHold })}
           />
           <NumberField
-            label="Silencio para aparcar (s; 0: nunca)"
+            label={t('Silencio para aparcar (s; 0: nunca)')}
             value={pilot.settings.silence.after}
             min={0}
             max={600}
             onCommit={(after) => settings({ silence: { after } })}
           />
           <label className="field">
-            <span>En silencio, dejar</span>
+            <span>{t('En silencio, dejar')}</span>
             <select
               value={pilot.settings.silence.function ?? ''}
               onChange={(event) =>
@@ -749,7 +776,7 @@ export function PilotTable({
                 })
               }
             >
-              <option value="">Nada</option>
+              <option value="">{t('Nada')}</option>
               {functions.map((fn) => (
                 <option key={fn.id} value={fn.id}>
                   {fn.name}
@@ -762,7 +789,7 @@ export function PilotTable({
 
       <div className="sheet-actions">
         <button type="button" className="primary" onClick={onClose}>
-          Listo
+          {t('Listo')}
         </button>
       </div>
     </Sheet>

@@ -23,6 +23,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type FunctionBody, type FunctionState, type ShowItem, type ShowTrack, api } from './api'
 import { type Span, collision } from './drag'
+import { t } from './i18n'
 import { Icon } from './icons'
 import { Slider } from './slider'
 
@@ -99,14 +100,14 @@ export function ShowTimeline({
           />
         </label>
         <button type="button" onClick={() => apply(() => api.addTrack(fn.id, {}))}>
-          + Pista
+          {t('+ Pista')}
         </button>
       </header>
 
       <div className="timeline-transport">
         <button
           type="button"
-          title={cursor !== null ? `Reproducir desde ${formatTime(cursor)}` : 'Reproducir'}
+          title={cursor !== null ? `${t('Reproducir')} ${formatTime(cursor)}` : t('Reproducir')}
           onClick={() => onTransport(fn.id, 'start', cursor ?? 0)}
           disabled={running && !paused}
         >
@@ -117,7 +118,7 @@ export function ShowTimeline({
           type="button"
           disabled={!running}
           aria-pressed={paused}
-          title={paused ? 'Reanudar' : 'Pausar'}
+          title={paused ? t('Reanudar') : t('Pausar')}
           onClick={() => onTransport(fn.id, paused ? 'resume' : 'pause')}
         >
           <Icon name="pause" size={18} />
@@ -125,7 +126,7 @@ export function ShowTimeline({
         <button
           type="button"
           disabled={!running}
-          title="Parar"
+          title={t('Parar')}
           onClick={() => onTransport(fn.id, 'stop')}
         >
           <Icon name="stop" size={18} />
@@ -134,14 +135,14 @@ export function ShowTimeline({
         <span className="spacer" />
 
         <label className="field">
-          <span>Compás</span>
+          <span>{t('Compás')}</span>
           <select
             value={body.timeDivision ?? 'Time'}
             onChange={(e) =>
               apply(() => api.patchFunction(fn.id, { timeDivision: e.target.value }))
             }
           >
-            <option value="Time">Tiempo</option>
+            <option value="Time">{t('Tiempo')}</option>
             <option value="BPM_4_4">4/4</option>
             <option value="BPM_3_4">3/4</option>
             <option value="BPM_2_4">2/4</option>
@@ -161,7 +162,7 @@ export function ShowTimeline({
         )}
 
         <label className="field">
-          <span>Segundos</span>
+          <span>{t('Segundos')}</span>
           <input
             type="number"
             min={0.1}
@@ -198,8 +199,9 @@ export function ShowTimeline({
 
       {tracks.length === 0 && (
         <p className="hint">
-          Este show no tiene pistas. Una pista sostiene una escena y lleva encima las funciones
-          colocadas en el tiempo.
+          {t(
+            'Este show no tiene pistas. Una pista sostiene una escena y lleva encima las funciones colocadas en el tiempo.',
+          )}
         </p>
       )}
 

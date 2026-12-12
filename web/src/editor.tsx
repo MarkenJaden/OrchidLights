@@ -21,6 +21,7 @@ import {
   type WidgetPatch,
   api,
 } from './api'
+import { t } from './i18n'
 import { Icon } from './icons'
 import type { VcWidget } from './layout'
 import { keySequenceOf } from './teclas'
@@ -113,14 +114,18 @@ export function WidgetEditor({
   const chasers = functions.filter((f) => f.type === 'Chaser')
 
   return (
-    <aside className="editor" ref={panel} aria-label={`Editar ${widget.caption || widget.type}`}>
+    <aside
+      className="editor"
+      ref={panel}
+      aria-label={`${t('Editar')} ${widget.caption || widget.type}`}
+    >
       <header>
         <strong>{widget.caption || widget.type}</strong>
         <span className="chip">
           {widget.type} · #{widget.id}
         </span>
         <span className="spacer" />
-        <button type="button" onClick={onClose} aria-label="Cerrar">
+        <button type="button" onClick={onClose} aria-label={t('Cerrar')}>
           <Icon name="close" size={18} />
         </button>
       </header>
@@ -128,7 +133,7 @@ export function WidgetEditor({
       {error && <p className="editor-error">{error}</p>}
 
       <label className="field">
-        <span>Nombre</span>
+        <span>{t('Nombre')}</span>
         {/* On Enter as well as on leaving the field: on a phone the keyboard's
             "done" is the natural end of typing, and losing a name to a tap
             somewhere else is the kind of small betrayal that stops people
@@ -147,14 +152,14 @@ export function WidgetEditor({
       {isButton && (
         <>
           <FunctionPicker
-            label="Función"
+            label={t('Función')}
             options={functions}
             value={widget.functionId}
             onChange={(functionId) => apply({ functionId })}
             disabled={busy}
           />
           <label className="field">
-            <span>Al pulsar</span>
+            <span>{t('Al pulsar')}</span>
             <select
               value={widget.action ?? 'Toggle'}
               onChange={(e) => apply({ action: e.target.value })}
@@ -162,7 +167,7 @@ export function WidgetEditor({
             >
               {ACTIONS.map((a) => (
                 <option key={a.value} value={a.value}>
-                  {a.label}
+                  {t(a.label)}
                 </option>
               ))}
             </select>
@@ -170,9 +175,9 @@ export function WidgetEditor({
 
           {widget.action === 'Override' && (
             <p className="hint">
-              Deja la escena encima de lo que corre, pisando sus canales, hasta la siguiente
-              pulsación: un chaser sigue con su ritmo y solo el color es el de la paleta. Solo
-              escenas; sobre otra función alterna.
+              {t(
+                'Deja la escena encima de lo que corre, pisando sus canales, hasta la siguiente pulsación: un chaser sigue con su ritmo y solo el color es el de la paleta. Solo escenas; sobre otra función alterna.',
+              )}
             </p>
           )}
 
@@ -185,7 +190,7 @@ export function WidgetEditor({
                   disabled={busy}
                   onChange={(e) => apply({ flashOverride: e.target.checked })}
                 />
-                <span>Pisa lo que corre (override)</span>
+                <span>{t('Pisa lo que corre (override)')}</span>
               </label>
               <label className="field row-field">
                 <input
@@ -194,7 +199,7 @@ export function WidgetEditor({
                   disabled={busy}
                   onChange={(e) => apply({ flashForceLTP: e.target.checked })}
                 />
-                <span>Forzar LTP</span>
+                <span>{t('Forzar LTP')}</span>
               </label>
             </div>
           )}
@@ -214,7 +219,7 @@ export function WidgetEditor({
                   })
                 }
               />
-              <span>Intensidad de arranque</span>
+              <span>{t('Intensidad de arranque')}</span>
             </label>
             {widget.startupIntensity?.enabled === true && (
               <label className="field">
@@ -244,14 +249,14 @@ export function WidgetEditor({
           value={widget.chaserId}
           onChange={(chaserId) => apply({ chaserId })}
           disabled={busy}
-          {...(chasers.length === 0 ? { empty: 'El proyecto no tiene ningún chaser' } : {})}
+          {...(chasers.length === 0 ? { empty: t('El proyecto no tiene ningún chaser') } : {})}
         />
       )}
 
       {isSlider && (
         <>
           <label className="field">
-            <span>Modo</span>
+            <span>{t('Modo')}</span>
             <select
               value={capitalise(widget.sliderMode ?? 'Level')}
               onChange={(e) => apply({ sliderMode: e.target.value })}
@@ -259,7 +264,7 @@ export function WidgetEditor({
             >
               {SLIDER_MODES.map((m) => (
                 <option key={m.value} value={m.value}>
-                  {m.label}
+                  {t(m.label)}
                 </option>
               ))}
             </select>
@@ -267,7 +272,7 @@ export function WidgetEditor({
 
           {widget.sliderMode === 'playback' && (
             <FunctionPicker
-              label="Función"
+              label={t('Función')}
               options={functions}
               value={widget.functionId}
               onChange={(functionId) => apply({ functionId })}
@@ -286,7 +291,7 @@ export function WidgetEditor({
 
           {widget.sliderMode === 'adjust' && (
             <FunctionPicker
-              label="Función a ajustar"
+              label={t('Función a ajustar')}
               options={functions}
               value={widget.adjust?.function}
               onChange={(functionId) =>
@@ -300,7 +305,7 @@ export function WidgetEditor({
 
           {widget.sliderMode === 'grandmaster' && (
             <p className="hint">
-              Este fader ES el Grand Master: moverlo aquí mueve el de la barra, y al revés.
+              {t('Este fader ES el Grand Master: moverlo aquí mueve el de la barra, y al revés.')}
             </p>
           )}
         </>
@@ -310,15 +315,15 @@ export function WidgetEditor({
         <>
           <ClockAgenda widget={widget} functions={functions} busy={busy} onApply={apply} />
           <label className="field">
-            <span>Tipo</span>
+            <span>{t('Tipo')}</span>
             <select
               value={capitalise(widget.clockType ?? 'Clock')}
               onChange={(e) => apply({ clockType: e.target.value })}
               disabled={busy}
             >
-              {CLOCK_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
+              {CLOCK_TYPES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {t(item.label)}
                 </option>
               ))}
             </select>
@@ -326,7 +331,7 @@ export function WidgetEditor({
 
           {widget.clockType !== 'clock' && (
             <label className="field">
-              <span>Tiempo</span>
+              <span>{t('Tiempo')}</span>
               <input
                 type="time"
                 step={1}
@@ -343,7 +348,7 @@ export function WidgetEditor({
       {isFrame && (
         <div className="fields">
           <label className="field">
-            <span>Páginas</span>
+            <span>{t('Páginas')}</span>
             <input
               type="number"
               min={0}
@@ -365,7 +370,7 @@ export function WidgetEditor({
                   disabled={busy}
                   onChange={(e) => apply({ pagesLoop: e.target.checked })}
                 />
-                <span>Las páginas dan la vuelta</span>
+                <span>{t('Las páginas dan la vuelta')}</span>
               </label>
               <PageInputLearner busy={busy} learning={learning} onApply={apply} />
             </>
@@ -379,7 +384,9 @@ export function WidgetEditor({
           // The page number is the identity: a fixed list, in order.
           // biome-ignore lint/suspicious/noArrayIndexKey: the index is the page
           <label className="field" key={index}>
-            <span>Nombre de la página {index + 1}</span>
+            <span>
+              {t('Nombre de la página')} {index + 1}
+            </span>
             <input
               defaultValue={widget.pageShortcuts?.find((sc) => sc.page === index)?.name ?? ''}
               placeholder={`${index + 1}`}
@@ -400,15 +407,15 @@ export function WidgetEditor({
 
       {isCueList && (
         <label className="field">
-          <span>Fader lateral</span>
+          <span>{t('Fader lateral')}</span>
           <select
             value={widget.sideFaderMode ?? 'None'}
             disabled={busy}
             onChange={(e) => apply({ sideFaderMode: e.target.value })}
           >
-            <option value="None">Ninguno</option>
-            <option value="Crossfade">Crossfade</option>
-            <option value="Steps">Pasos</option>
+            <option value="None">{t('Ninguno')}</option>
+            <option value="Crossfade">{t('Crossfade')}</option>
+            <option value="Steps">{t('Pasos')}</option>
           </select>
         </label>
       )}
@@ -418,9 +425,9 @@ export function WidgetEditor({
           <button
             type="button"
             disabled={busy}
-            title="Guarda la posición actual del pad como preset"
+            title={t('Guarda la posición actual del pad como preset')}
             onClick={() => {
-              const name = `Posición ${(widget.padPresets?.length ?? 0) + 1}`
+              const name = `${t('Posición')} ${(widget.padPresets?.length ?? 0) + 1}`
               apply({
                 padPresets: [
                   ...(widget.padPresets ?? []).map((p) => ({
@@ -434,11 +441,11 @@ export function WidgetEditor({
               })
             }}
           >
-            Guardar posición como preset
+            {t('Guardar posición como preset')}
           </button>
           {(widget.padPresets?.length ?? 0) > 0 && (
             <button type="button" disabled={busy} onClick={() => apply({ padPresets: [] })}>
-              Vaciar presets
+              {t('Vaciar presets')}
             </button>
           )}
         </div>
@@ -455,7 +462,7 @@ export function WidgetEditor({
           onDelete().finally(() => setBusy(false))
         }}
       >
-        Eliminar widget
+        {t('Eliminar widget')}
       </button>
     </aside>
   )
@@ -497,7 +504,7 @@ function FunctionPicker({
         onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
         disabled={disabled}
       >
-        <option value="">(ninguna)</option>
+        <option value="">{t('(ninguna)')}</option>
         {options.map((f) => (
           <option key={f.id} value={f.id}>
             {f.name}
@@ -545,19 +552,19 @@ function LevelChannels({
 
   return (
     <div className="field">
-      <span>Canales</span>
+      <span>{t('Canales')}</span>
 
-      {channels.length === 0 && <em className="hint">Ninguno: este fader no mueve nada.</em>}
+      {channels.length === 0 && <em className="hint">{t('Ninguno: este fader no mueve nada.')}</em>}
 
       <ul className="channels">
         {channels.map((c) => (
           <li key={`${c.fixture}-${c.channel}`}>
             <span>
-              {nameOf(c.fixture)} · canal {c.channel + 1}
+              {nameOf(c.fixture)} · {t('canal')} {c.channel + 1}
             </span>
             <button
               type="button"
-              aria-label="Quitar canal"
+              aria-label={t('Quitar canal')}
               disabled={disabled}
               onClick={() =>
                 onChange(
@@ -588,7 +595,7 @@ function LevelChannels({
         <select
           disabled={disabled || detail === null}
           value=""
-          aria-label="Añadir canal"
+          aria-label={t('Añadir canal')}
           onChange={(e) => {
             if (e.target.value === '' || fixtureId === null) return
             const channel = Number(e.target.value)
@@ -596,7 +603,7 @@ function LevelChannels({
             onChange([...channels, { fixture: fixtureId, channel }])
           }}
         >
-          <option value="">Añadir canal…</option>
+          <option value="">{t('Añadir canal…')}</option>
           {(detail?.channelList ?? []).map((c) => (
             <option key={c.index} value={c.index}>
               {c.index + 1}. {c.name}
@@ -645,11 +652,11 @@ function Appearance({
 
   return (
     <details className="appearance">
-      <summary>Apariencia</summary>
+      <summary>{t('Apariencia')}</summary>
 
       <div className="fields">
         <label className="field">
-          <span>Fondo</span>
+          <span>{t('Fondo')}</span>
           <input
             type="color"
             value={widget.background ?? '#1a1c22'}
@@ -659,7 +666,7 @@ function Appearance({
         </label>
 
         <label className="field">
-          <span>Texto</span>
+          <span>{t('Texto')}</span>
           <input
             type="color"
             value={widget.foreground ?? '#f2f3f5'}
@@ -671,10 +678,10 @@ function Appearance({
 
       <div className="fields">
         <label className="field grow-field">
-          <span>Tipografía</span>
+          <span>{t('Tipografía')}</span>
           <input
             defaultValue={family}
-            placeholder="Por defecto"
+            placeholder={t('Por defecto')}
             disabled={busy}
             onBlur={(e) => {
               const next = e.target.value.trim()
@@ -685,7 +692,7 @@ function Appearance({
         </label>
 
         <label className="field">
-          <span>Cuerpo</span>
+          <span>{t('Cuerpo')}</span>
           <input
             type="number"
             min={6}
@@ -698,15 +705,15 @@ function Appearance({
       </div>
 
       <label className="field">
-        <span>Marco</span>
+        <span>{t('Marco')}</span>
         <select
           value={widget.frameStyle ?? 'None'}
           disabled={busy}
           onChange={(e) => onApply({ frameStyle: e.target.value })}
         >
-          <option value="None">Sin marco</option>
-          <option value="Sunken">Hundido</option>
-          <option value="Raised">Elevado</option>
+          <option value="None">{t('Sin marco')}</option>
+          <option value="Sunken">{t('Hundido')}</option>
+          <option value="Raised">{t('Elevado')}</option>
         </select>
       </label>
 
@@ -718,7 +725,7 @@ function Appearance({
         disabled={busy}
         onClick={() => onApply({ background: null, foreground: null, font: null })}
       >
-        Volver a lo de por defecto
+        {t('Volver a lo de por defecto')}
       </button>
     </details>
   )
@@ -750,9 +757,13 @@ function ClockAgenda({
 
   return (
     <div className="field">
-      <span>Agenda ({schedules.length})</span>
+      <span>
+        {t('Agenda')} ({schedules.length})
+      </span>
       {schedules.length === 0 && (
-        <p className="hint">Sin programaciones. Las que añadas suenan aunque no haya navegador.</p>
+        <p className="hint">
+          {t('Sin programaciones. Las que añadas suenan aunque no haya navegador.')}
+        </p>
       )}
 
       <ul className="channels">
@@ -773,7 +784,7 @@ function ClockAgenda({
                     aria-pressed={
                       (entry.weekFlags & 0x7f) === 0 || (entry.weekFlags & (1 << bit)) !== 0
                     }
-                    title={(entry.weekFlags & 0x7f) === 0 ? 'Todos los días' : undefined}
+                    title={(entry.weekFlags & 0x7f) === 0 ? t('Todos los días') : undefined}
                     disabled={busy}
                     onClick={() => {
                       const next = schedules.map((s, i) =>
@@ -788,7 +799,7 @@ function ClockAgenda({
               </span>
               <button
                 type="button"
-                aria-label={`Quitar programación de ${entry.start}`}
+                aria-label={`${t('Quitar programación de')} ${entry.start}`}
                 disabled={busy}
                 onClick={() => put(schedules.filter((_, i) => i !== index))}
               >
@@ -802,7 +813,7 @@ function ClockAgenda({
       <div className="channel-add">
         <select
           value={draft?.function ?? ''}
-          aria-label="Función a programar"
+          aria-label={t('Función a programar')}
           disabled={busy}
           onChange={(e) =>
             setDraft(
@@ -812,7 +823,7 @@ function ClockAgenda({
             )
           }
         >
-          <option value="">— función —</option>
+          <option value="">{t('— función —')}</option>
           {functions.map((f) => (
             <option key={f.id} value={f.id}>
               {f.name}
@@ -822,7 +833,7 @@ function ClockAgenda({
         <input
           type="time"
           step={1}
-          aria-label="Hora de inicio"
+          aria-label={t('Hora de inicio')}
           value={draft?.start ?? '20:00:00'}
           disabled={busy || draft === null}
           onChange={(e) =>
@@ -838,7 +849,7 @@ function ClockAgenda({
             setDraft(null)
           }}
         >
-          Programar
+          {t('Programar')}
         </button>
       </div>
     </div>
@@ -878,14 +889,14 @@ function ExternalInput({
 
   return (
     <details className="external-input">
-      <summary>Control externo</summary>
+      <summary>{t('Control externo')}</summary>
 
       {bound ? (
         <p className="hint">
-          Universo de entrada {bound.universe}, canal {bound.channel}.
+          {t('Universo de entrada')} {bound.universe}, {t('canal')} {bound.channel}.
         </p>
       ) : (
-        <p className="hint">Sin asignar.</p>
+        <p className="hint">{t('Sin asignar.')}</p>
       )}
 
       <div className="fields">
@@ -895,7 +906,7 @@ function ExternalInput({
           disabled={busy}
           onClick={() => setListening((on) => !on)}
         >
-          {listening ? 'Esperando… mueve el control' : 'Aprender'}
+          {listening ? t('Esperando… mueve el control') : t('Aprender')}
         </button>
 
         <button
@@ -903,7 +914,7 @@ function ExternalInput({
           disabled={busy || bound === undefined}
           onClick={() => onApply({ input: null })}
         >
-          Quitar
+          {t('Quitar')}
         </button>
       </div>
 
@@ -912,7 +923,7 @@ function ExternalInput({
           {/* What the control's LED gets in each state -- MIDI wings light
               their buttons from these two numbers. */}
           <label className="field">
-            <span>LED apagado</span>
+            <span>{t('LED apagado')}</span>
             <input
               type="number"
               min={0}
@@ -931,7 +942,7 @@ function ExternalInput({
             />
           </label>
           <label className="field">
-            <span>LED encendido</span>
+            <span>{t('LED encendido')}</span>
             <input
               type="number"
               min={0}
@@ -958,7 +969,7 @@ function ExternalInput({
           unpatched. */}
       {listening && (
         <p className="hint">
-          Si no llega nada, comprueba que hay una entrada parcheada en Patch → Universos.
+          {t('Si no llega nada, comprueba que hay una entrada parcheada en Patch → Universos.')}
         </p>
       )}
 
@@ -1001,7 +1012,7 @@ function PageInputLearner({
         disabled={busy}
         onClick={() => setListening(listening === 'next' ? null : 'next')}
       >
-        {listening === 'next' ? 'Esperando…' : 'Aprender pasar página'}
+        {listening === 'next' ? t('Esperando…') : t('Aprender pasar página')}
       </button>
       <button
         type="button"
@@ -1009,7 +1020,7 @@ function PageInputLearner({
         disabled={busy}
         onClick={() => setListening(listening === 'prev' ? null : 'prev')}
       >
-        {listening === 'prev' ? 'Esperando…' : 'Aprender página atrás'}
+        {listening === 'prev' ? t('Esperando…') : t('Aprender página atrás')}
       </button>
     </>
   )
@@ -1050,8 +1061,8 @@ function KeyBinding({
   return (
     <div className="fields">
       <label className="field">
-        <span>Tecla</span>
-        <output>{widget.key ?? 'Sin asignar'}</output>
+        <span>{t('Tecla')}</span>
+        <output>{widget.key ?? t('Sin asignar')}</output>
       </label>
       <button
         type="button"
@@ -1059,14 +1070,14 @@ function KeyBinding({
         disabled={busy}
         onClick={() => setCapturing((on) => !on)}
       >
-        {capturing ? 'Pulsa la tecla…' : 'Capturar'}
+        {capturing ? t('Pulsa la tecla…') : t('Capturar')}
       </button>
       <button
         type="button"
         disabled={busy || widget.key === undefined}
         onClick={() => onApply({ key: null })}
       >
-        Quitar
+        {t('Quitar')}
       </button>
     </div>
   )

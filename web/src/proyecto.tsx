@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { type RecentProject, api } from './api'
+import { t } from './i18n'
 import { Icon } from './icons'
 import { isShell, pickProjectToOpen, pickProjectToSave } from './shell'
 import { Sheet, dialogo, useDismiss } from './ui'
@@ -85,9 +86,9 @@ export function ProjectMenu({
   const confirmDiscard = async () =>
     !dirty ||
     dialogo.confirmar({
-      title: 'Hay cambios sin guardar',
-      message: 'Se perderán si sigues sin guardarlos.',
-      confirm: 'Descartar cambios',
+      title: t('Hay cambios sin guardar'),
+      message: t('Se perderán si sigues sin guardarlos.'),
+      confirm: t('Descartar cambios'),
       destructive: true,
     })
 
@@ -129,10 +130,10 @@ export function ProjectMenu({
       const path = isShell()
         ? await pickProjectToOpen()
         : await dialogo.preguntar({
-            title: '¿De qué proyecto importar?',
-            label: 'Ruta absoluta del .qxw',
+            title: t('¿De qué proyecto importar?'),
+            label: t('Ruta absoluta del .qxw'),
             placeholder: '/home/…/otro.qxw',
-            confirm: 'Siguiente',
+            confirm: t('Siguiente'),
           })
       if (path === null || path.trim() === '') return
       const preview = await api.importPreview(path.trim())
@@ -142,10 +143,10 @@ export function ProjectMenu({
   const saveAsNamed = () =>
     guard(async () => {
       const file = await dialogo.preguntar({
-        title: 'Guardar como',
-        label: 'Nombre del proyecto',
-        message: 'Se guarda en la carpeta de proyectos de la mesa.',
-        confirm: 'Guardar',
+        title: t('Guardar como'),
+        label: t('Nombre del proyecto'),
+        message: t('Se guarda en la carpeta de proyectos de la mesa.'),
+        confirm: t('Guardar'),
       })
       if (file === null || file.trim() === '') return
       /* Case-insensitive, like the display strip below: a name typed as
@@ -172,17 +173,17 @@ export function ProjectMenu({
       {open && (
         <div className="projectmenu-list" role="menu">
           <button type="button" role="menuitem" onClick={newProject}>
-            Nuevo
+            {t('Nuevo')}
           </button>
 
           {isShell() ? (
             <button type="button" role="menuitem" onClick={openNative}>
-              Abrir…
+              {t('Abrir…')}
             </button>
           ) : (
             available.length > 0 && (
               <div className="projectmenu-group">
-                <span className="projectmenu-title">Abrir</span>
+                <span className="projectmenu-title">{t('Abrir')}</span>
                 {available.map((file) => (
                   <button key={file} type="button" role="menuitem" onClick={() => openByName(file)}>
                     {file.replace(/\.qxw$/i, '')}
@@ -194,14 +195,14 @@ export function ProjectMenu({
 
           {recents.length > 0 && (
             <div className="projectmenu-group">
-              <span className="projectmenu-title">Recientes</span>
+              <span className="projectmenu-title">{t('Recientes')}</span>
               {recents.map((recent) => (
                 <button
                   key={recent.path}
                   type="button"
                   role="menuitem"
                   disabled={!recent.exists}
-                  title={recent.exists ? recent.path : `${recent.path} (no existe)`}
+                  title={recent.exists ? recent.path : `${recent.path} (${t('no existe')})`}
                   onClick={() => openRecent(recent.path)}
                 >
                   {recent.name.replace(/\.qxw$/i, '')}
@@ -211,21 +212,21 @@ export function ProjectMenu({
           )}
 
           <button type="button" role="menuitem" disabled={!dirty} onClick={save}>
-            Guardar
+            {t('Guardar')}
           </button>
 
           {isShell() ? (
             <button type="button" role="menuitem" onClick={saveAsNative}>
-              Guardar como…
+              {t('Guardar como…')}
             </button>
           ) : (
             <button type="button" role="menuitem" onClick={saveAsNamed}>
-              Guardar como…
+              {t('Guardar como…')}
             </button>
           )}
 
           <button type="button" role="menuitem" onClick={startImport}>
-            Importar de otro proyecto…
+            {t('Importar de otro proyecto…')}
           </button>
 
           {extras.length > 0 && (
@@ -264,7 +265,7 @@ export function ProjectMenu({
                 }}
               >
                 <Icon name={pass ? 'sun' : 'moon'} size={18} />
-                <span>Modo pase</span>
+                <span>{t('Modo pase')}</span>
                 <span className="projectmenu-switch" aria-hidden="true" />
               </button>
             </div>
@@ -320,11 +321,13 @@ function ImportDialog({
       })
       .then((result) => {
         const pieces = [
-          `${result.fixturesCreated} fixtures nuevas`,
-          result.fixturesReused > 0 ? `${result.fixturesReused} reutilizadas por nombre` : '',
-          result.groupsCreated > 0 ? `${result.groupsCreated} grupos` : '',
+          `${result.fixturesCreated} ${t('fixtures nuevas')}`,
+          result.fixturesReused > 0
+            ? `${result.fixturesReused} ${t('reutilizadas por nombre')}`
+            : '',
+          result.groupsCreated > 0 ? `${result.groupsCreated} ${t('grupos')}` : '',
           result.palettesCreated > 0 ? `${result.palettesCreated} palettes` : '',
-          `${result.functionsCreated} funciones`,
+          `${result.functionsCreated} ${t('funciones')}`,
         ].filter((p) => p !== '')
         setReport(pieces.join(' · '))
       })
@@ -336,16 +339,20 @@ function ImportDialog({
   }
 
   return (
-    <Sheet label="Importar de otro proyecto" size="l" onClose={onClose}>
+    <Sheet label={t('Importar de otro proyecto')} size="l" onClose={onClose}>
       <div className="import-dialog">
-        <h2>Importar de {preview.path.split('/').pop()}</h2>
+        <h2>
+          {t('Importar de')} {preview.path.split('/').pop()}
+        </h2>
 
         {report === null ? (
           <>
             <div className="import-lists">
               <fieldset>
-                <legend>Fixtures ({fixtures.size})</legend>
-                {preview.fixtures.length === 0 && <p className="hint">No trae fixtures.</p>}
+                <legend>
+                  {t('Fixtures')} ({fixtures.size})
+                </legend>
+                {preview.fixtures.length === 0 && <p className="hint">{t('No trae fixtures.')}</p>}
                 {preview.fixtures.map((f) => (
                   <label key={f.id} className="field row-field">
                     <input
@@ -360,8 +367,12 @@ function ImportDialog({
                 ))}
               </fieldset>
               <fieldset>
-                <legend>Funciones ({functions.size})</legend>
-                {preview.functions.length === 0 && <p className="hint">No trae funciones.</p>}
+                <legend>
+                  {t('Funciones')} ({functions.size})
+                </legend>
+                {preview.functions.length === 0 && (
+                  <p className="hint">{t('No trae funciones.')}</p>
+                )}
                 {preview.functions.map((f) => (
                   <label key={f.id} className="field row-field">
                     <input
@@ -378,13 +389,14 @@ function ImportDialog({
             </div>
 
             <p className="hint">
-              Una función marcada arrastra lo que necesita: sus escenas, sus grupos y sus palettes
-              vienen con ella aunque no estén marcados.
+              {t(
+                'Una función marcada arrastra lo que necesita: sus escenas, sus grupos y sus palettes vienen con ella aunque no estén marcados.',
+              )}
             </p>
 
             <div className="sheet-actions">
               <button type="button" onClick={onClose}>
-                Cancelar
+                {t('Cancelar')}
               </button>
               <button
                 type="button"
@@ -392,7 +404,7 @@ function ImportDialog({
                 disabled={busy || (fixtures.size === 0 && functions.size === 0)}
                 onClick={apply}
               >
-                Importar
+                {t('Importar')}
               </button>
             </div>
           </>
@@ -401,7 +413,7 @@ function ImportDialog({
             <p>{report}</p>
             <div className="sheet-actions">
               <button type="button" className="primary" onClick={onClose}>
-                Listo
+                {t('Listo')}
               </button>
             </div>
           </>

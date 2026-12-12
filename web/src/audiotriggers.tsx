@@ -11,6 +11,7 @@
  * get one at all.
  */
 
+import { t } from './i18n'
 import type { VcWidget } from './layout'
 
 export function AudioTriggers({
@@ -41,7 +42,7 @@ export function AudioTriggers({
         <span>
           {widget.caption || 'Audio'}
           <br />
-          <small>sin barras asignadas</small>
+          <small>{t('sin barras asignadas')}</small>
         </span>
       </div>
     )
@@ -61,12 +62,12 @@ export function AudioTriggers({
           aria-pressed={enabled}
           onClick={() => widget.id !== undefined && onToggle(widget.id, !enabled)}
         >
-          {enabled ? 'Escuchando' : 'Escuchar'}
+          {enabled ? t('Escuchando') : t('Escuchar')}
         </button>
       </div>
 
       {enabled && !capturing && (
-        <p className="hint">{unavailable ?? 'No se pudo abrir ninguna entrada de audio.'}</p>
+        <p className="hint">{unavailable ?? t('No se pudo abrir ninguna entrada de audio.')}</p>
       )}
 
       <div className="audio-spectrum" aria-hidden="true">
@@ -85,7 +86,7 @@ export function AudioTriggers({
       </div>
 
       <span className="fader-value">
-        {bars.length} barras · vol {Math.round((volume / 255) * 100)}%
+        {bars.length} {t('barras')} · vol {Math.round((volume / 255) * 100)}%
       </span>
     </div>
   )

@@ -30,61 +30,54 @@ afterEach(() => {
 })
 
 describe('currentLang', () => {
-  it('speaks Spanish out of the box', () => {
-    // The app is written in Spanish; a fresh browser with nothing stored must
-    // read as the source language, not as a guess.
-    expect(currentLang()).toBe('es')
+  it('speaks English out of the box', () => {
+    expect(currentLang()).toBe('en')
   })
 
-  it('reads anything unexpected in storage as Spanish', () => {
-    // A future build may store languages this one does not ship. Falling back
-    // beats rendering a console in a language that does not exist yet.
+  it('reads anything unexpected in storage as English', () => {
     localStorage.setItem('orchid.lang', 'de')
-    expect(currentLang()).toBe('es')
+    expect(currentLang()).toBe('en')
     localStorage.setItem('orchid.lang', '')
-    expect(currentLang()).toBe('es')
+    expect(currentLang()).toBe('en')
   })
 })
 
 describe('setLang', () => {
   it('persists the choice in storage, not in module state', () => {
-    // The choice must survive a reload, which means it must live in
-    // localStorage: a different storage (another browser) knows nothing of
-    // it, and coming back to the first one finds it again.
     const thisBrowser = localStorage
-    setLang('en')
-    expect(currentLang()).toBe('en')
-
-    vi.stubGlobal('localStorage', memoryStorage())
+    setLang('es')
     expect(currentLang()).toBe('es')
 
-    vi.stubGlobal('localStorage', thisBrowser)
+    vi.stubGlobal('localStorage', memoryStorage())
     expect(currentLang()).toBe('en')
+
+    vi.stubGlobal('localStorage', thisBrowser)
+    expect(currentLang()).toBe('es')
   })
 })
 
 describe('t', () => {
-  it('leaves the Spanish text alone in Spanish', () => {
-    expect(t('Consola')).toBe('Consola')
-  })
-
-  it('translates the chrome once English is chosen', () => {
-    setLang('en')
+  it('translates the UI into English by default', () => {
     expect(t('Consola')).toBe('Console')
     expect(t('Deshacer')).toBe('Undo')
+    expect(t('Guardar')).toBe('Save')
+    expect(t('Parar todo')).toBe('Stop All')
+    expect(t('Control externo')).toBe('MIDI / External Control')
   })
 
-  it('falls back to the Spanish text for an untranslated string, never a key', () => {
-    // Coverage is incremental by design; a string the dictionary has not
-    // reached yet must come out as readable Spanish words. An operator
-    // mid-show reads words, not identifiers.
-    setLang('en')
+  it('leaves the Spanish text alone when Spanish is chosen', () => {
+    setLang('es')
+    expect(t('Consola')).toBe('Consola')
+    expect(t('Deshacer')).toBe('Deshacer')
+  })
+
+  it('falls back to the source string for an untranslated string, never a key', () => {
     expect(t('Cortina de humo trasera')).toBe('Cortina de humo trasera')
   })
 
-  it('returns to Spanish when the choice is switched back', () => {
-    setLang('en')
+  it('returns to English when switched back from Spanish', () => {
     setLang('es')
-    expect(t('Consola')).toBe('Consola')
+    setLang('en')
+    expect(t('Consola')).toBe('Console')
   })
 })

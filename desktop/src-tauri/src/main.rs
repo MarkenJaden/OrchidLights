@@ -49,7 +49,7 @@ async fn pick_open_file(app: tauri::AppHandle) -> Option<String> {
     let (send, receive) = std::sync::mpsc::channel::<Option<FilePath>>();
     app.dialog()
         .file()
-        .add_filter("Proyectos QLC+ / OrchidLights", &["qxw"])
+        .add_filter("QLC+ / OrchidLights Projects", &["qxw"])
         .pick_file(move |picked| {
             let _ = send.send(picked);
         });
@@ -62,8 +62,8 @@ async fn pick_save_file(app: tauri::AppHandle) -> Option<String> {
     let (send, receive) = std::sync::mpsc::channel::<Option<FilePath>>();
     app.dialog()
         .file()
-        .add_filter("Proyectos QLC+ / OrchidLights", &["qxw"])
-        .set_file_name("proyecto.qxw")
+        .add_filter("QLC+ / OrchidLights Projects", &["qxw"])
+        .set_file_name("project.qxw")
         .save_file(move |picked| {
             let _ = send.send(picked);
         });
@@ -102,7 +102,7 @@ fn toggle_fullscreen(window: tauri::WebviewWindow) {
 fn open_view_window(app: tauri::AppHandle, view: String) -> Result<(), String> {
     let state = app
         .try_state::<ShellState>()
-        .ok_or("el motor aún no está listo")?;
+        .ok_or("engine is not ready yet")?;
     let path = match view.as_str() {
         "desk" | "mesa" => "#/mesa",
         "plan" | "planta" => "#/planta",
@@ -115,7 +115,7 @@ fn open_view_window(app: tauri::AppHandle, view: String) -> Result<(), String> {
         None => format!("{}/{path}", state.sidecar.base_url()),
     };
     let label = format!("view-{}", view.replace(|c: char| !c.is_alphanumeric(), ""));
-    let parsed: tauri::Url = url.parse().map_err(|e| format!("URL inválida: {e}"))?;
+    let parsed: tauri::Url = url.parse().map_err(|e| format!("Invalid URL: {e}"))?;
     if let Some(existing) = app.get_webview_window(&label) {
         let _ = existing.show();
         let _ = existing.set_focus();
@@ -136,7 +136,7 @@ fn open_view_window(app: tauri::AppHandle, view: String) -> Result<(), String> {
 fn open_surface_window(app: tauri::AppHandle, screen: usize) -> Result<(), String> {
     let state = app
         .try_state::<ShellState>()
-        .ok_or("el motor aún no está listo")?;
+        .ok_or("engine is not ready yet")?;
     let url = format!("{}/#/surface?screen={screen}", state.sidecar.base_url());
     let label = format!("surface-{screen}");
     if let Some(existing) = app.get_webview_window(&label) {
@@ -144,9 +144,9 @@ fn open_surface_window(app: tauri::AppHandle, screen: usize) -> Result<(), Strin
         let _ = existing.set_focus();
         return Ok(());
     }
-    let parsed: tauri::Url = url.parse().map_err(|e| format!("URL inválida: {e}"))?;
+    let parsed: tauri::Url = url.parse().map_err(|e| format!("Invalid URL: {e}"))?;
     let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::External(parsed))
-        .title(format!("OrchidLights · superficie {screen}"))
+        .title(format!("OrchidLights · Surface {screen}"))
         .inner_size(960.0, 540.0)
         .build()
         .map_err(|e| e.to_string())?;
@@ -283,8 +283,7 @@ fn kiosk_key(base: &str, master: &str) -> String {
         .and_then(|user_dir| kiosk::operator_key(base, master, &user_dir))
         .unwrap_or_else(|| {
             eprintln!(
-                "orchidlights-desktop: sin llave de operador, el kiosko \
-                 entra con la maestra y la jaula la guarda solo la interfaz"
+                "orchidlights-desktop: no operator key, kiosk falling back to master key (UI-only lock)"
             );
             master.to_string()
         })
@@ -396,7 +395,7 @@ fn main() {
                         let detail = trouble.replace('`', "'").replace('\\', "/");
                         let _ = window.eval(format!(
                             "document.body.dataset.state='error';\
-                         document.getElementById('state').textContent='No se pudo arrancar';\
+                         document.getElementById('state').textContent='Could not start';\
                          document.getElementById('trouble').textContent={detail:?};"
                         ));
                     }
@@ -445,7 +444,7 @@ fn main() {
             _ => {}
         })
         .run(tauri::generate_context!())
-        .expect("la carcasa no pudo arrancar");
+        .expect("desktop shell failed to start");
 }
 
 /// Hand a project path to the page: park it, then ping.
@@ -532,7 +531,7 @@ fn boot(
                     match &token {
                         Some(token) => set_access_preset(sidecar.base_url(), token, preset),
                         None => eprintln!(
-                            "orchidlights-desktop: sin token no se puede fijar la máscara {preset}"
+                            "orchidlights-desktop: no token, cannot set access mask {preset}"
                         ),
                     }
                 }
@@ -555,11 +554,11 @@ fn boot(
 
                 let window = handle
                     .get_webview_window("main")
-                    .ok_or("la ventana principal desapareció")?;
+                    .ok_or("main window disappeared")?;
                 if mode.kiosk {
                     let _ = window.set_fullscreen(true);
                 }
-                let parsed = url.parse().map_err(|e| format!("URL inválida: {e}"))?;
+                let parsed = url.parse().map_err(|e| format!("Invalid URL: {e}"))?;
                 window.navigate(parsed).map_err(|e| e.to_string())?;
                 return Ok(());
             }
@@ -571,7 +570,7 @@ fn boot(
     }
 
     Err(format!(
-        "{last_error}. El registro está en {}",
+        "{last_error}. Log file: {}",
         log_path.display()
     ))
 }
@@ -595,24 +594,24 @@ fn arm_tray(handle: &tauri::AppHandle, base: String, token: Option<String>) {
     if std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_none()
         || std::env::var_os("ORCHID_NO_TRAY").is_some()
     {
-        eprintln!("orchidlights-desktop: sin bandeja (sin bus de sesión o ORCHID_NO_TRAY)");
+        eprintln!("orchidlights-desktop: tray disabled (no session bus or ORCHID_NO_TRAY)");
         return;
     }
 
     let handle = handle.clone();
     let build = move || -> tauri::Result<()> {
-        let panic_item = MenuItemBuilder::with_id("panic", "Pánico (parar todo)").build(&handle)?;
+        let panic_item = MenuItemBuilder::with_id("panic", "Panic (Stop All)").build(&handle)?;
         let blackout_item = MenuItemBuilder::with_id("blackout", "Blackout").build(&handle)?;
-        let show_item = MenuItemBuilder::with_id("show", "Mostrar la mesa").build(&handle)?;
+        let show_item = MenuItemBuilder::with_id("show", "Show Desk").build(&handle)?;
         let desk_item =
-            MenuItemBuilder::with_id("window-desk", "Nueva ventana: Mesa").build(&handle)?;
+            MenuItemBuilder::with_id("window-desk", "New Window: Simple Desk").build(&handle)?;
         let plan_item =
-            MenuItemBuilder::with_id("window-plan", "Nueva ventana: Planta").build(&handle)?;
+            MenuItemBuilder::with_id("window-plan", "New Window: 2D Plan").build(&handle)?;
         let surface_item =
-            MenuItemBuilder::with_id("window-surface", "Superficie de vídeo").build(&handle)?;
+            MenuItemBuilder::with_id("window-surface", "Video Surface").build(&handle)?;
         let remote_item =
-            MenuItemBuilder::with_id("window-remote", "Conexiones remotas").build(&handle)?;
-        let quit_item = MenuItemBuilder::with_id("quit", "Salir").build(&handle)?;
+            MenuItemBuilder::with_id("window-remote", "Remote Connections").build(&handle)?;
+        let quit_item = MenuItemBuilder::with_id("quit", "Quit").build(&handle)?;
         let menu = MenuBuilder::new(&handle)
             .items(&[
                 &panic_item,
@@ -688,7 +687,7 @@ fn arm_tray(handle: &tauri::AppHandle, base: String, token: Option<String>) {
 
     if let Err(trouble) = build() {
         // A desk without a tray still works; say so and carry on.
-        eprintln!("orchidlights-desktop: sin bandeja: {trouble}");
+        eprintln!("orchidlights-desktop: tray disabled: {trouble}");
     }
 }
 
@@ -712,7 +711,7 @@ fn arm_panic_shortcut(handle: &tauri::AppHandle, base: String, token: Option<Str
         .build();
 
     if handle.plugin(plugin).is_err() {
-        eprintln!("orchidlights-desktop: sin atajo global de pánico");
+        eprintln!("orchidlights-desktop: global panic shortcut unavailable");
         return;
     }
 
@@ -720,7 +719,7 @@ fn arm_panic_shortcut(handle: &tauri::AppHandle, base: String, token: Option<Str
     if handle.global_shortcut().register(combo).is_err() {
         // Wayland without the portal, some sandboxes: the page's own binding
         // still works while the window is focused. Said, not hidden.
-        eprintln!("orchidlights-desktop: el atajo global de pánico no se pudo registrar");
+        eprintln!("orchidlights-desktop: failed to register global panic shortcut");
     }
 }
 
@@ -770,7 +769,7 @@ fn watch(handle: tauri::AppHandle, sidecar: Shared) {
             return;
         };
         let detail = format!(
-            "El motor terminó solo (código {}). Reabre la aplicación; el registro está en ~/.orchidlights/daemon.log",
+            "Engine exited unexpectedly (code {}). Relaunch the app; log is at ~/.orchidlights/daemon.log",
             code.unwrap_or(-1)
         );
         // The webview is showing the dead daemon's page; bring back the
@@ -780,7 +779,7 @@ fn watch(handle: tauri::AppHandle, sidecar: Shared) {
              setTimeout(() => {{\
                document.body.dataset.state='error';\
                const state = document.getElementById('state');\
-               if (state) state.textContent='El motor se ha caído';\
+               if (state) state.textContent='Engine crashed';\
                const trouble = document.getElementById('trouble');\
                if (trouble) trouble.textContent={detail:?};\
              }}, 400);"

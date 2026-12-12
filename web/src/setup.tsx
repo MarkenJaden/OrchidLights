@@ -24,6 +24,7 @@ import {
   type UniverseState,
   api,
 } from './api'
+import { t } from './i18n'
 import { Icon } from './icons'
 
 type Tab = 'universes' | 'fixtures' | 'groups' | 'channels' | 'audio'
@@ -101,16 +102,16 @@ export function Setup({
           aria-pressed={tab === 'universes'}
           onClick={() => setTab('universes')}
         >
-          Universos
+          {t('Universos')}
         </button>
         <button type="button" aria-pressed={tab === 'fixtures'} onClick={() => setTab('fixtures')}>
-          Fixtures ({fixtures.length})
+          {t('Fixtures')} ({fixtures.length})
         </button>
         <button type="button" aria-pressed={tab === 'groups'} onClick={() => setTab('groups')}>
-          Grupos ({groups.length})
+          {t('Grupos')} ({groups.length})
         </button>
         <button type="button" aria-pressed={tab === 'channels'} onClick={() => setTab('channels')}>
-          Canales ({channelGroups.length})
+          {t('Canales')} ({channelGroups.length})
         </button>
         <button type="button" aria-pressed={tab === 'audio'} onClick={() => setTab('audio')}>
           Audio
@@ -161,8 +162,10 @@ function Universes({
     <div className="stack">
       {io !== null && io.outputPlugins.length === 0 && (
         <p className="hint">
-          El daemon no tiene ningún plugin de salida cargado, así que no hay nada a lo que conectar
-          un universo. Arráncalo sin <code>--no-output</code>.
+          {t(
+            'El daemon no tiene ningún plugin de salida cargado, así que no hay nada a lo que conectar un universo. Arráncalo sin',
+          )}{' '}
+          <code>--no-output</code>.
         </p>
       )}
 
@@ -178,7 +181,7 @@ function Universes({
       ))}
 
       <button type="button" onClick={() => onRun(() => api.addUniverse())}>
-        + Añadir universo
+        {t('+ Añadir universo')}
       </button>
 
       {io !== null && <ProfileWorkshop io={io} onRun={onRun} />}
@@ -224,7 +227,9 @@ function PatchKnobs({
 
   return (
     <details className="patch-knobs">
-      <summary>Ajustes del plugin ({label})</summary>
+      <summary>
+        {t('Ajustes del plugin')} ({label})
+      </summary>
 
       {entries.map(([name, current]) => (
         <label key={name} className="field">
@@ -238,11 +243,11 @@ function PatchKnobs({
 
       <div className="fields">
         <label className="field">
-          <span>Parámetro</span>
+          <span>{t('Parámetro')}</span>
           <input value={key} placeholder="outputIP" onChange={(e) => setKey(e.target.value)} />
         </label>
         <label className="field">
-          <span>Valor</span>
+          <span>{t('Valor')}</span>
           <input value={value} onChange={(e) => setValue(e.target.value)} />
         </label>
         <button
@@ -254,7 +259,7 @@ function PatchKnobs({
             setValue('')
           }}
         >
-          Aplicar
+          {t('Aplicar')}
         </button>
       </div>
     </details>
@@ -314,13 +319,13 @@ function ProfileWorkshop({
 
   return (
     <details className="card">
-      <summary>Perfiles de entrada</summary>
+      <summary>{t('Perfiles de entrada')}</summary>
 
       <div className="fields">
         <label className="field">
-          <span>Perfil</span>
+          <span>{t('Perfil')}</span>
           <select value={chosenProfile} onChange={(e) => setChosenProfile(e.target.value)}>
-            <option value="">(elige uno)</option>
+            <option value="">{t('(elige uno)')}</option>
             {io.inputProfiles.map((name) => (
               <option key={name} value={name}>
                 {name}
@@ -330,11 +335,11 @@ function ProfileWorkshop({
         </label>
 
         <label className="field">
-          <span>Nuevo: fabricante</span>
+          <span>{t('Nuevo: fabricante')}</span>
           <input value={manufacturer} onChange={(e) => setManufacturer(e.target.value)} />
         </label>
         <label className="field">
-          <span>Modelo</span>
+          <span>{t('Modelo')}</span>
           <input value={model} onChange={(e) => setModel(e.target.value)} />
         </label>
         <button
@@ -355,7 +360,7 @@ function ProfileWorkshop({
             )
           }
         >
-          Crear
+          {t('Crear')}
         </button>
       </div>
 
@@ -363,12 +368,13 @@ function ProfileWorkshop({
         <>
           {!detail.editable && (
             <p className="hint">
-              Este perfil viene con la instalación: se puede consultar, no tocar. Crea uno nuevo
-              para tu ala.
+              {t(
+                'Este perfil viene con la instalación: se puede consultar, no tocar. Crea uno nuevo para tu ala.',
+              )}
             </p>
           )}
 
-          {detail.channels.length === 0 && <p className="hint">Sin canales todavía.</p>}
+          {detail.channels.length === 0 && <p className="hint">{t('Sin canales todavía.')}</p>}
           <ul className="channels">
             {detail.channels.map((c) => (
               <li key={c.channel}>
@@ -378,7 +384,7 @@ function ProfileWorkshop({
                 {detail.editable && (
                   <button
                     type="button"
-                    aria-label={`Quitar el canal ${c.channel}`}
+                    aria-label={`${t('Quitar el canal')} ${c.channel}`}
                     onClick={() =>
                       onRun(() => api.removeProfileChannel(chosenProfile, c.channel)).then(() =>
                         reload(chosenProfile),
@@ -395,7 +401,7 @@ function ProfileWorkshop({
           {detail.editable && (
             <div className="fields">
               <label className="field">
-                <span>Canal</span>
+                <span>{t('Canal')}</span>
                 <input
                   type="number"
                   min={0}
@@ -406,13 +412,13 @@ function ProfileWorkshop({
               <button
                 type="button"
                 aria-pressed={learning}
-                title="Mueve un control del ala y su canal se escribe solo"
+                title={t('Mueve un control del ala y su canal se escribe solo')}
                 onClick={() => setLearning((current) => !current)}
               >
-                {learning ? 'Escuchando…' : 'Aprender'}
+                {learning ? t('Escuchando…') : t('Aprender')}
               </button>
               <label className="field">
-                <span>Nombre</span>
+                <span>{t('Nombre')}</span>
                 <input
                   value={channelName}
                   placeholder="Fader 1"
@@ -420,7 +426,7 @@ function ProfileWorkshop({
                 />
               </label>
               <label className="field">
-                <span>Tipo</span>
+                <span>{t('Tipo')}</span>
                 <select value={channelType} onChange={(e) => setChannelType(e.target.value)}>
                   {[
                     'Button',
@@ -430,9 +436,9 @@ function ProfileWorkshop({
                     'Next Page',
                     'Previous Page',
                     'Page Set',
-                  ].map((t) => (
-                    <option key={t} value={t}>
-                      {t}
+                  ].map((item) => (
+                    <option key={item} value={item}>
+                      {item}
                     </option>
                   ))}
                 </select>
@@ -453,7 +459,7 @@ function ProfileWorkshop({
                   })
                 }
               >
-                Guardar canal
+                {t('Guardar canal')}
               </button>
             </div>
           )}
@@ -497,7 +503,7 @@ function UniverseCard({
         <input
           className="grow"
           value={name}
-          aria-label={`Nombre del universo ${universe.id}`}
+          aria-label={`${t('Nombre del universo')} ${universe.id}`}
           onChange={(e) => setName(e.target.value)}
           onBlur={() =>
             name !== universe.name && onRun(() => api.patchUniverse(universe.id, { name }))
@@ -514,7 +520,7 @@ function UniverseCard({
         // The slot is the identity: patch index N of this universe.
         // biome-ignore lint/suspicious/noArrayIndexKey: the index is the patch slot
         <label className="field" key={index}>
-          <span>{index === 0 ? 'Salida' : `Salida ${index + 1}`}</span>
+          <span>{index === 0 ? t('Salida') : `${t('Salida')} ${index + 1}`}</span>
           <select
             value={value}
             onChange={(e) => {
@@ -523,7 +529,9 @@ function UniverseCard({
             }}
           >
             <option value="">
-              {index === 0 ? '(ninguna — este universo no llega a nada)' : '(añadir otra línea…)'}
+              {index === 0
+                ? t('(ninguna — este universo no llega a nada)')
+                : t('(añadir otra línea…)')}
             </option>
             {(io?.outputPlugins ?? []).map((plugin) =>
               plugin.lines.map((line) => (
@@ -549,7 +557,7 @@ function UniverseCard({
       ))}
 
       <label className="field">
-        <span>Entrada</span>
+        <span>{t('Entrada')}</span>
         <select
           value={universe.input ? `${universe.input.plugin}\u0000${universe.input.line}` : ''}
           onChange={(e) => {
@@ -557,7 +565,7 @@ function UniverseCard({
             onRun(() => api.patchUniverse(universe.id, { input: { plugin, line } }))
           }}
         >
-          <option value="">(ninguna — nada externo mueve este universo)</option>
+          <option value="">{t('(ninguna — nada externo mueve este universo)')}</option>
           {(io?.inputPlugins ?? []).map((plugin) =>
             plugin.lines.map((line) => (
               <option key={`${plugin.name}/${line}`} value={`${plugin.name}\u0000${line}`}>
@@ -581,7 +589,7 @@ function UniverseCard({
 
       {universe.input && (io?.inputProfiles.length ?? 0) > 0 && (
         <label className="field">
-          <span>Perfil de entrada</span>
+          <span>{t('Perfil de entrada')}</span>
           <select
             value={universe.input.profile === 'None' ? '' : universe.input.profile}
             onChange={(e) =>
@@ -596,7 +604,7 @@ function UniverseCard({
               )
             }
           >
-            <option value="">(ninguno)</option>
+            <option value="">{t('(ninguno)')}</option>
             {(io?.inputProfiles ?? []).map((profile) => (
               <option key={profile} value={profile}>
                 {profile}
@@ -608,7 +616,7 @@ function UniverseCard({
 
       {universe.input && (
         <label className="field">
-          <span>Feedback</span>
+          <span>{t('Feedback')}</span>
           <select
             value={
               universe.feedback ? `${universe.feedback.plugin}\u0000${universe.feedback.line}` : ''
@@ -618,7 +626,7 @@ function UniverseCard({
               onRun(() => api.patchUniverse(universe.id, { feedback: { plugin, line } }))
             }}
           >
-            <option value="">(ninguno — los LED del control no se enteran)</option>
+            <option value="">{t('(ninguno — los LED del control no se enteran)')}</option>
             {(io?.outputPlugins ?? []).map((plugin) =>
               plugin.lines.map((line) => (
                 <option key={`${plugin.name}/${line}`} value={`${plugin.name}\u0000${line}`}>
@@ -638,7 +646,7 @@ function UniverseCard({
             onRun(() => api.patchUniverse(universe.id, { passthrough: e.target.checked }))
           }
         />
-        <span>Passthrough (lo que entra sale, ignorando la mesa)</span>
+        <span>{t('Passthrough (lo que entra sale, ignorando la mesa)')}</span>
       </label>
 
       <p className="hint">
@@ -653,7 +661,7 @@ function UniverseCard({
               .catch(() => setMap(null))
           }
         >
-          ver los 512 canales
+          {t('ver los 512 canales')}
         </button>
       </p>
 
@@ -667,11 +675,11 @@ function UniverseCard({
           className="destructive linkish-plain"
           onClick={() =>
             onRun(() => api.removeUniverse(universe.id)).then(() =>
-              onDeleted?.(`Universo ${universe.id} eliminado`),
+              onDeleted?.(`${t('Universo')} ${universe.id} ${t('eliminado')}`),
             )
           }
         >
-          <Icon name="trash" size={16} /> Eliminar universo
+          <Icon name="trash" size={16} /> {t('Eliminar universo')}
         </button>
       </footer>
     </article>
@@ -698,7 +706,7 @@ function ChannelMap({ map }: { map: UniverseMap }) {
   return (
     <>
       <p className="hint">
-        {map.used} canales usados, {map.free} libres.
+        {map.used} {t('canales usados')}, {map.free} {t('libres')}.
       </p>
       <div className="channelmap">
         {owner.map((held, channel) => (
@@ -708,7 +716,7 @@ function ChannelMap({ map }: { map: UniverseMap }) {
             key={channel}
             data-held={held !== null}
             data-tone={held ? held.index % 6 : undefined}
-            title={held ? `${channel + 1}: ${held.name}` : `${channel + 1}: libre`}
+            title={held ? `${channel + 1}: ${held.name}` : `${channel + 1}: ${t('libre')}`}
           />
         ))}
       </div>
@@ -730,7 +738,7 @@ function Fixtures({
       <AddFixture universes={universes} onRun={onRun} />
       <PanelWizard universes={universes} onRun={onRun} />
 
-      {fixtures.length === 0 && <p className="hint">Este proyecto no tiene fixtures.</p>}
+      {fixtures.length === 0 && <p className="hint">{t('Este proyecto no tiene fixtures.')}</p>}
 
       <div className="table">
         {fixtures.map((fixture) => (
@@ -774,15 +782,19 @@ function PanelWizard({
 
   return (
     <details className="card">
-      <summary>Asistente de panel RGB</summary>
+      <summary>{t('Asistente de panel RGB')}</summary>
 
       <div className="fields">
         <label className="field grow-field">
-          <span>Nombre</span>
-          <input value={name} placeholder="Muro LED" onChange={(e) => setName(e.target.value)} />
+          <span>{t('Nombre')}</span>
+          <input
+            value={name}
+            placeholder={t('Muro LED')}
+            onChange={(e) => setName(e.target.value)}
+          />
         </label>
         <label className="field">
-          <span>Universo</span>
+          <span>{t('Universo')}</span>
           <select value={universe} onChange={(e) => setUniverse(Number(e.target.value))}>
             {universes.map((u) => (
               <option key={u.id} value={u.id}>
@@ -792,7 +804,7 @@ function PanelWizard({
           </select>
         </label>
         <label className="field">
-          <span>Dirección</span>
+          <span>{t('Dirección')}</span>
           <input
             type="number"
             min={1}
@@ -805,7 +817,7 @@ function PanelWizard({
 
       <div className="fields">
         <label className="field">
-          <span>Filas</span>
+          <span>{t('Filas')}</span>
           <input
             type="number"
             min={1}
@@ -815,7 +827,7 @@ function PanelWizard({
           />
         </label>
         <label className="field">
-          <span>Columnas</span>
+          <span>{t('Columnas')}</span>
           <input
             type="number"
             min={1}
@@ -825,7 +837,7 @@ function PanelWizard({
           />
         </label>
         <label className="field">
-          <span>Componentes</span>
+          <span>{t('Componentes')}</span>
           <select value={components} onChange={(e) => setComponents(e.target.value)}>
             {['RGB', 'BGR', 'BRG', 'GBR', 'GRB', 'RBG', 'RGBW'].map((c) => (
               <option key={c} value={c}>
@@ -835,34 +847,32 @@ function PanelWizard({
           </select>
         </label>
         <label className="field">
-          <span>Sentido</span>
+          <span>{t('Sentido')}</span>
           <select value={direction} onChange={(e) => setDirection(e.target.value)}>
             <option value="horizontal">Horizontal</option>
             <option value="vertical">Vertical</option>
           </select>
         </label>
         <label className="field">
-          <span>Esquina inicial</span>
+          <span>{t('Esquina inicial')}</span>
           <select value={startCorner} onChange={(e) => setStartCorner(e.target.value)}>
-            <option value="topleft">Arriba izquierda</option>
-            <option value="topright">Arriba derecha</option>
-            <option value="bottomleft">Abajo izquierda</option>
-            <option value="bottomright">Abajo derecha</option>
+            <option value="topleft">{t('Arriba izquierda')}</option>
+            <option value="topright">{t('Arriba derecha')}</option>
+            <option value="bottomleft">{t('Abajo izquierda')}</option>
+            <option value="bottomright">{t('Abajo derecha')}</option>
           </select>
         </label>
         <label className="field">
-          <span>Cableado</span>
+          <span>{t('Cableado')}</span>
           <select value={displacement} onChange={(e) => setDisplacement(e.target.value)}>
-            <option value="snake">Serpiente (vuelve en cada fila)</option>
-            <option value="zigzag">Zigzag (todas iguales)</option>
+            <option value="snake">{t('Serpiente (vuelve en cada fila)')}</option>
+            <option value="zigzag">{t('Zigzag (todas iguales)')}</option>
           </select>
         </label>
       </div>
 
       <p className="hint">
-        {rows} × {columns} celdas · {rows * columns * channelsPerCell} canales · una fixture por{' '}
-        {direction === 'horizontal' ? 'fila' : 'columna'}; si una fila no cabe, salta al siguiente
-        universo (creándolo si hace falta).
+        {rows} × {columns} · {rows * columns * channelsPerCell} {t('canales')}
       </p>
 
       <button
@@ -884,7 +894,7 @@ function PanelWizard({
           ).then(() => setName(''))
         }
       >
-        Crear panel
+        {t('Crear panel')}
       </button>
     </details>
   )
@@ -957,14 +967,13 @@ function RemapForm({
   return (
     <div className="remap-form">
       <p className="hint">
-        Sustituir «{fixture.name}» por otro modelo: escenas, EFX, grupos y sliders siguen al nuevo,
-        con los canales emparejados por lo que hacen.
+        {t('Sustituir')} «{fixture.name}»
       </p>
       <div className="fields">
         <label className="field">
-          <span>Fabricante</span>
+          <span>{t('Fabricante')}</span>
           <select value={manufacturer} onChange={(e) => setManufacturer(e.target.value)}>
-            <option value="">(elige)</option>
+            <option value="">{t('(elige)')}</option>
             {manufacturers.map((m) => (
               <option key={m} value={m}>
                 {m}
@@ -973,9 +982,9 @@ function RemapForm({
           </select>
         </label>
         <label className="field">
-          <span>Modelo</span>
+          <span>{t('Modelo')}</span>
           <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!manufacturer}>
-            <option value="">(elige)</option>
+            <option value="">{t('(elige)')}</option>
             {models.map((m) => (
               <option key={m} value={m}>
                 {m}
@@ -984,17 +993,17 @@ function RemapForm({
           </select>
         </label>
         <label className="field">
-          <span>Modo</span>
+          <span>{t('Modo')}</span>
           <select value={mode} onChange={(e) => setMode(e.target.value)} disabled={!model}>
             {modes.map((m) => (
               <option key={m.name} value={m.name}>
-                {m.name} · {m.channels} canales
+                {m.name} · {m.channels} {t('canales')}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          <span>Dirección</span>
+          <span>{t('Dirección')}</span>
           <input
             type="number"
             min={1}
@@ -1012,7 +1021,7 @@ function RemapForm({
             )
           }
         >
-          Sustituir
+          {t('Sustituir')}
         </button>
       </div>
     </div>
@@ -1060,11 +1069,11 @@ function UniverseView({
 
   return (
     <details className="card universe-view">
-      <summary>Vista de universo</summary>
+      <summary>{t('Vista de universo')}</summary>
 
       <div className="fields">
         <label className="field">
-          <span>Universo</span>
+          <span>{t('Universo')}</span>
           <select value={universe} onChange={(e) => setUniverse(Number(e.target.value))}>
             {universes.map((u) => (
               <option key={u.id} value={u.id}>
@@ -1074,10 +1083,10 @@ function UniverseView({
           </select>
         </label>
         <p className="hint">
-          {used} ocupados · {512 - used} libres.
+          {used} {t('ocupados')} · {512 - used} {t('libres')}.
           {moving !== null
-            ? ` Moviendo «${fixtures.find((f) => f.id === moving)?.name}»: pulsa una celda libre.`
-            : ' Pulsa una fixture para recogerla y una celda libre para soltarla.'}
+            ? ` ${t('Moviendo')} «${fixtures.find((f) => f.id === moving)?.name}»: ${t('pulsa una celda libre.')}`
+            : ` ${t('Pulsa una fixture para recogerla y una celda libre para soltarla.')}`}
         </p>
       </div>
 
@@ -1095,7 +1104,7 @@ function UniverseView({
               title={
                 owner
                   ? `${cell + 1} · ${owner.name} (${owner.address}–${owner.address + owner.channels - 1})`
-                  : `${cell + 1} libre`
+                  : `${cell + 1} ${t('libre')}`
               }
               style={
                 owner
@@ -1131,11 +1140,11 @@ function AddressTool() {
 
   return (
     <details className="card">
-      <summary>Calculadora DIP</summary>
+      <summary>{t('Calculadora DIP')}</summary>
 
       <div className="fields">
         <label className="field">
-          <span>Dirección</span>
+          <span>{t('Dirección')}</span>
           <input
             type="number"
             min={1}
@@ -1146,12 +1155,12 @@ function AddressTool() {
         </label>
         <label className="field row-field">
           <input type="checkbox" checked={plusOne} onChange={(e) => setPlusOne(e.target.checked)} />
-          <span>Todo apagado = dirección 1 (DIP = dirección − 1)</span>
+          <span>{t('Todo apagado = dirección 1 (DIP = dirección − 1)')}</span>
         </label>
       </div>
 
       <fieldset className="dip-bank">
-        <legend className="visually-hidden">Interruptores DIP</legend>
+        <legend className="visually-hidden">{t('Interruptores DIP')}</legend>
         {Array.from({ length: 10 }, (_, i) => {
           const on = (value & (1 << i)) !== 0
           return (
@@ -1187,18 +1196,18 @@ function RigSummary({ fixtures }: { fixtures: FixtureState[] }) {
 
   return (
     <details className="card print-area">
-      <summary>Resumen del rig</summary>
+      <summary>{t('Resumen del rig')}</summary>
 
       <table className="summary-table">
         <thead>
           <tr>
             <th>Fixture</th>
-            <th>Modo</th>
+            <th>{t('Modo')}</th>
             <th>U</th>
-            <th>Dirección</th>
-            <th>Canales</th>
-            <th>Peso</th>
-            <th>Potencia</th>
+            <th>{t('Dirección')}</th>
+            <th>{t('Canales')}</th>
+            <th>{t('Peso')}</th>
+            <th>{t('Potencia')}</th>
           </tr>
         </thead>
         <tbody>
@@ -1233,13 +1242,12 @@ function RigSummary({ fixtures }: { fixtures: FixtureState[] }) {
           reads as a lighter, thriftier rig than the one on the truck. */}
       {blanks > 0 && (
         <p className="hint">
-          {blanks} de {fixtures.length} sin datos físicos en su definición: los totales son un
-          mínimo, no el rig.
+          {blanks} / {fixtures.length} {t('sin datos físicos en su definición')}
         </p>
       )}
 
       <button type="button" onClick={() => window.print()}>
-        Imprimir
+        {t('Imprimir')}
       </button>
     </details>
   )
@@ -1272,7 +1280,7 @@ function FixtureRow({
         <input
           className="grow"
           value={name}
-          aria-label="Nombre"
+          aria-label={t('Nombre')}
           onChange={(e) => setName(e.target.value)}
           onBlur={() =>
             name !== fixture.name && onRun(() => api.patchFixture(fixture.id, { name }))
@@ -1280,7 +1288,7 @@ function FixtureRow({
         />
 
         <select
-          aria-label="Universo"
+          aria-label={t('Universo')}
           value={fixture.universe}
           onChange={(e) =>
             onRun(() => api.patchFixture(fixture.id, { universe: Number(e.target.value) }))
@@ -1299,7 +1307,7 @@ function FixtureRow({
           min={1}
           max={512}
           value={address}
-          aria-label="Dirección"
+          aria-label={t('Dirección')}
           onChange={(e) => setAddress(e.target.value)}
           onBlur={() =>
             Number(address) !== fixture.address &&
@@ -1313,13 +1321,13 @@ function FixtureRow({
           {/* A fixture whose definition could not be resolved still loads, backed
             by a generic dimmer. Saying so is the difference between a patch
             that looks right and one that is right. */}
-          {fixture.resolved ? '' : ' · sin definición'}
+          {fixture.resolved ? '' : ` · ${t('sin definición')}`}
         </span>
 
         <button
           type="button"
-          aria-label={`Duplicar ${fixture.name}`}
-          title="Duplicar: misma definición, primer hueco que la acoge"
+          aria-label={`${t('Duplicar')} ${fixture.name}`}
+          title={t('Duplicar: misma definición, primer hueco que la acoge')}
           disabled={!fixture.resolved}
           onClick={() => onRun(() => api.cloneFixture(fixture.id))}
         >
@@ -1329,8 +1337,8 @@ function FixtureRow({
         <button
           type="button"
           aria-pressed={remapping}
-          aria-label={`Sustituir ${fixture.name}`}
-          title="Sustituir por otro modelo llevándose el show"
+          aria-label={`${t('Sustituir')} ${fixture.name}`}
+          title={t('Sustituir por otro modelo llevándose el show')}
           onClick={() => setRemapping((open) => !open)}
         >
           <Icon name="swap" size={18} />
@@ -1342,8 +1350,8 @@ function FixtureRow({
         <button
           type="button"
           aria-pressed={curves}
-          aria-label={`Curvas de ${fixture.name}`}
-          title="Modificadores de canal"
+          aria-label={`${t('Curvas de')} ${fixture.name}`}
+          title={t('Modificadores de canal')}
           onClick={() => setCurves((open) => !open)}
         >
           ∿{fixture.modifiers ? ` ${fixture.modifiers}` : ''}
@@ -1352,7 +1360,7 @@ function FixtureRow({
         <button
           type="button"
           className="danger"
-          aria-label={`Eliminar ${fixture.name}`}
+          aria-label={`${t('Eliminar')} ${fixture.name}`}
           onClick={() => onRun(() => api.removeFixture(fixture.id))}
         >
           <Icon name="close" size={18} />
@@ -1435,13 +1443,14 @@ function Modifiers({
     })
   }
 
-  if (loading) return <p className="hint">Leyendo canales…</p>
+  if (loading) return <p className="hint">{t('Leyendo canales…')}</p>
 
   return (
     <div className="modifiers">
       <p className="hint">
-        La curva por la que pasa cada canal al salir. Es parte del patch, no de una escena: afecta a
-        todo lo que mueva ese canal.
+        {t(
+          'La curva por la que pasa cada canal al salir. Es parte del patch, no de una escena: afecta a todo lo que mueva ese canal.',
+        )}
       </p>
 
       <ul className="channels">
@@ -1456,10 +1465,10 @@ function Modifiers({
 
             <select
               value={channel.modifier ?? ''}
-              aria-label={`Modificador del canal ${channel.index + 1}`}
+              aria-label={`${t('Modificador del canal')} ${channel.index + 1}`}
               onChange={(e) => apply(channel.index, e.target.value)}
             >
-              <option value="">Sin modificador</option>
+              <option value="">{t('Sin modificador')}</option>
               {templates.map((template) => (
                 <option key={template} value={template}>
                   {template}
@@ -1559,22 +1568,24 @@ function AddFixture({
 
   return (
     <details className="card">
-      <summary>Añadir fixtures</summary>
+      <summary>{t('Añadir fixtures')}</summary>
 
       <label className="field">
-        <span>Fabricante ({manufacturers.length})</span>
+        <span>
+          {t('Fabricante')} ({manufacturers.length})
+        </span>
         <input
           value={search}
-          placeholder="Buscar…"
+          placeholder={t('Buscar…')}
           onChange={(e) => setSearch(e.target.value)}
-          aria-label="Buscar fabricante"
+          aria-label={t('Buscar fabricante')}
         />
       </label>
 
       <label className="field">
-        <span className="visually-hidden">Fabricante</span>
+        <span className="visually-hidden">{t('Fabricante')}</span>
         <select value={manufacturer} onChange={(e) => setManufacturer(e.target.value)}>
-          <option value="">(elige un fabricante)</option>
+          <option value="">{t('(elige un fabricante)')}</option>
           {manufacturers.map((m) => (
             <option key={m} value={m}>
               {m}
@@ -1584,9 +1595,9 @@ function AddFixture({
       </label>
 
       <label className="field">
-        <span>Modelo</span>
+        <span>{t('Modelo')}</span>
         <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!manufacturer}>
-          <option value="">(elige un modelo)</option>
+          <option value="">{t('(elige un modelo)')}</option>
           {models.map((m) => (
             <option key={m} value={m}>
               {m}
@@ -1596,11 +1607,11 @@ function AddFixture({
       </label>
 
       <label className="field">
-        <span>Modo</span>
+        <span>{t('Modo')}</span>
         <select value={mode} onChange={(e) => setMode(e.target.value)} disabled={!model}>
           {modes.map((m) => (
             <option key={m.name} value={m.name}>
-              {m.name} · {m.channels} canales
+              {m.name} · {m.channels} {t('canales')}
             </option>
           ))}
         </select>
@@ -1608,7 +1619,7 @@ function AddFixture({
 
       <div className="fields">
         <label className="field">
-          <span>Universo</span>
+          <span>{t('Universo')}</span>
           <select value={universe} onChange={(e) => setUniverse(Number(e.target.value))}>
             {universes.map((u) => (
               <option key={u.id} value={u.id}>
@@ -1619,7 +1630,7 @@ function AddFixture({
         </label>
 
         <label className="field">
-          <span>Dirección</span>
+          <span>{t('Dirección')}</span>
           <input
             type="number"
             min={1}
@@ -1630,7 +1641,7 @@ function AddFixture({
         </label>
 
         <label className="field">
-          <span>Cantidad</span>
+          <span>{t('Cantidad')}</span>
           <input
             type="number"
             min={1}
@@ -1641,13 +1652,13 @@ function AddFixture({
         </label>
 
         <label className="field">
-          <span>Hueco</span>
+          <span>{t('Hueco')}</span>
           <input
             type="number"
             min={0}
             max={64}
             value={gap}
-            title="Canales libres entre fixture y fixture"
+            title={t('Canales libres entre fixture y fixture')}
             onChange={(e) => setGap(Number(e.target.value))}
           />
         </label>
@@ -1655,7 +1666,8 @@ function AddFixture({
 
       {channels > 0 && (
         <p className="hint">
-          {quantity} × {channels} canales{gap > 0 ? ` con ${gap} de hueco` : ''}, de {address} a{' '}
+          {quantity} × {channels} {t('canales')}
+          {gap > 0 ? ` (+${gap})` : ''}: {address}–
           {address + quantity * channels + Math.max(0, quantity - 1) * gap - 1}.
         </p>
       )}
@@ -1669,7 +1681,7 @@ function AddFixture({
           )
         }
       >
-        Añadir
+        {t('Añadir')}
       </button>
     </details>
   )
@@ -1698,19 +1710,19 @@ function Groups({
     <div className="stack">
       <div className="card">
         <label className="field">
-          <span>Nuevo grupo</span>
-          <input value={name} placeholder="Nombre" onChange={(e) => setName(e.target.value)} />
+          <span>{t('Nuevo grupo')}</span>
+          <input value={name} placeholder={t('Nombre')} onChange={(e) => setName(e.target.value)} />
         </label>
         <button
           type="button"
           disabled={name.trim() === ''}
           onClick={() => onRun(() => api.addGroup(name.trim(), [])).then(() => setName(''))}
         >
-          Crear grupo
+          {t('Crear grupo')}
         </button>
       </div>
 
-      {groups.length === 0 && <p className="hint">Este proyecto no tiene grupos.</p>}
+      {groups.length === 0 && <p className="hint">{t('Este proyecto no tiene grupos.')}</p>}
 
       {groups.map((group) => (
         <GroupCard key={group.id} group={group} fixtures={fixtures} onRun={onRun} />
@@ -1740,7 +1752,7 @@ function GroupCard({
         <input
           className="grow"
           value={name}
-          aria-label={`Nombre del grupo ${group.id}`}
+          aria-label={`${t('Nombre del grupo')} ${group.id}`}
           onChange={(e) => setName(e.target.value)}
           onBlur={() => name !== group.name && onRun(() => api.patchGroup(group.id, { name }))}
         />
@@ -1749,11 +1761,11 @@ function GroupCard({
           className="danger"
           onClick={() => onRun(() => api.removeGroup(group.id))}
         >
-          Eliminar
+          {t('Eliminar')}
         </button>
       </header>
 
-      {group.fixtures.length === 0 && <p className="hint">Vacío.</p>}
+      {group.fixtures.length === 0 && <p className="hint">{t('Vacío.')}</p>}
 
       <ul className="channels">
         {group.fixtures.map((id, index) => (
@@ -1763,7 +1775,7 @@ function GroupCard({
             </span>
             <button
               type="button"
-              aria-label={`Quitar ${nameOf(id)}`}
+              aria-label={`${t('Quitar')} ${nameOf(id)}`}
               onClick={() =>
                 onRun(() =>
                   api.patchGroup(group.id, {
@@ -1783,7 +1795,7 @@ function GroupCard({
       <div className="channel-add">
         <select
           value=""
-          aria-label="Añadir fixture al grupo"
+          aria-label={t('Añadir fixture al grupo')}
           onChange={(e) => {
             if (e.target.value === '') return
             onRun(() =>
@@ -1793,7 +1805,7 @@ function GroupCard({
             )
           }}
         >
-          <option value="">Añadir fixture…</option>
+          <option value="">{t('Añadir fixture…')}</option>
           {fixtures
             .filter((f) => !group.fixtures.includes(f.id))
             .map((f) => (
@@ -1882,47 +1894,51 @@ function GroupGrid({
     <div className="group-grid">
       <div className="fields">
         <label className="field">
-          <span>Ancho</span>
+          <span>{t('Ancho')}</span>
           <input
             type="number"
             min={1}
             max={64}
             value={width}
-            aria-label={`Ancho de la rejilla de ${group.name}`}
+            aria-label={`${t('Ancho')} (${group.name})`}
             onChange={(e) => resize(Number(e.target.value), height)}
           />
         </label>
         <label className="field">
-          <span>Alto</span>
+          <span>{t('Alto')}</span>
           <input
             type="number"
             min={1}
             max={64}
             value={height}
-            aria-label={`Alto de la rejilla de ${group.name}`}
+            aria-label={`${t('Alto')} (${group.name})`}
             onChange={(e) => resize(width, Number(e.target.value))}
           />
         </label>
         <div className="field">
-          <span>Girar</span>
+          <span>{t('Girar')}</span>
           <div className="grid-turns">
             <button
               type="button"
-              title="Girar 90° a la izquierda"
+              title={t('Girar 90° a la izquierda')}
               onClick={() => turn('rotate270')}
             >
               <Icon name="reset" size={18} />
             </button>
-            <button type="button" title="Girar 90° a la derecha" onClick={() => turn('rotate90')}>
+            <button
+              type="button"
+              title={t('Girar 90° a la derecha')}
+              onClick={() => turn('rotate90')}
+            >
               <Icon name="rotate" size={18} />
             </button>
-            <button type="button" title="Girar 180°" onClick={() => turn('rotate180')}>
+            <button type="button" title={t('Girar 180°')} onClick={() => turn('rotate180')}>
               180°
             </button>
-            <button type="button" title="Espejar horizontal" onClick={() => turn('flipH')}>
+            <button type="button" title={t('Espejar horizontal')} onClick={() => turn('flipH')}>
               <Icon name="arrowsH" size={18} />
             </button>
-            <button type="button" title="Espejar vertical" onClick={() => turn('flipV')}>
+            <button type="button" title={t('Espejar vertical')} onClick={() => turn('flipV')}>
               <Icon name="arrowsV" size={18} />
             </button>
           </div>
@@ -1985,19 +2001,19 @@ function ChannelGroups({
   return (
     <div className="stack">
       <p className="hint">
-        Un grupo de canales junta canales sueltos (el dímer de una, el estrobo de otra) bajo un
-        único fader. No es lo mismo que un grupo de fixtures, que junta fixtures enteras para que un
-        efecto corra por ellas.
+        {t(
+          'Un grupo de canales junta canales sueltos (el dímer de una, el estrobo de otra) bajo un único fader. No es lo mismo que un grupo de fixtures, que junta fixtures enteras para que un efecto corra por ellas.',
+        )}
       </p>
 
       <div className="card">
         <label className="field">
-          <span>Nuevo grupo de canales</span>
-          <input value={name} placeholder="Nombre" onChange={(e) => setName(e.target.value)} />
+          <span>{t('Nuevo grupo de canales')}</span>
+          <input value={name} placeholder={t('Nombre')} onChange={(e) => setName(e.target.value)} />
         </label>
         <ChannelPicker
           fixtures={fixtures}
-          label="Crear con este canal…"
+          label={t('Crear con este canal…')}
           disabled={name.trim() === ''}
           onPick={(fixture, channel) =>
             onRun(() => api.addChannelGroup(name.trim(), [{ fixture, channel }])).then(() =>
@@ -2007,7 +2023,9 @@ function ChannelGroups({
         />
       </div>
 
-      {groups.length === 0 && <p className="hint">Este proyecto no tiene grupos de canales.</p>}
+      {groups.length === 0 && (
+        <p className="hint">{t('Este proyecto no tiene grupos de canales.')}</p>
+      )}
 
       {groups.map((group) => (
         <ChannelGroupCard
@@ -2062,7 +2080,7 @@ function ChannelGroupCard({
           className="danger"
           onClick={() => onRun(() => api.removeChannelGroup(group.id))}
         >
-          Eliminar
+          {t('Eliminar')}
         </button>
       </header>
 
@@ -2075,7 +2093,7 @@ function ChannelGroupCard({
           max={255}
           value={value}
           disabled={!group.controllable}
-          aria-label={`Nivel de ${group.name}`}
+          aria-label={group.name}
           onChange={(e) => onLevel(group.id, Number(e.target.value))}
         />
         <span className="fader-value">{Math.round((value / 255) * 100)}%</span>
@@ -2083,8 +2101,9 @@ function ChannelGroupCard({
 
       {!group.controllable && (
         <p className="hint">
-          Ninguno de sus canales existe ya, así que el fader no movería nada. Está desactivado a
-          propósito.
+          {t(
+            'Ninguno de sus canales existe ya, así que el fader no movería nada. Está desactivado a propósito.',
+          )}
         </p>
       )}
 
@@ -2093,24 +2112,26 @@ function ChannelGroupCard({
           <li key={`${channel.fixture}:${channel.channel}`}>
             <span>
               {channel.missing ? (
-                <em>fixture #{channel.fixture} (ya no existe)</em>
+                <em>
+                  fixture #{channel.fixture} ({t('ya no existe')})
+                </em>
               ) : (
                 <>
-                  {channel.fixtureName} · {channel.name ?? `canal ${channel.channel + 1}`}
+                  {channel.fixtureName} · {channel.name ?? `${t('canal')} ${channel.channel + 1}`}
                   <small> DMX {(channel.address ?? 0) + 1}</small>
                 </>
               )}
             </span>
             <button
               type="button"
-              aria-label={`Quitar canal ${channel.channel + 1} de ${channel.fixtureName ?? channel.fixture}`}
+              aria-label={`${t('Quitar')} ${channel.channel + 1} (${channel.fixtureName ?? channel.fixture})`}
               /* The last one cannot go: a group with no channels is refused by
                  the daemon, and offering a button that always fails is worse
                  than not offering it. */
               disabled={group.channels.length === 1}
               title={
                 group.channels.length === 1
-                  ? 'Un grupo necesita al menos un canal; elimina el grupo entero'
+                  ? t('Un grupo necesita al menos un canal; elimina el grupo entero')
                   : undefined
               }
               onClick={() =>
@@ -2129,7 +2150,7 @@ function ChannelGroupCard({
 
       <ChannelPicker
         fixtures={fixtures}
-        label="Añadir canal…"
+        label={t('Añadir canal…')}
         taken={group.channels.map((c) => `${c.fixture}:${c.channel}`)}
         onPick={(fixture, channel) =>
           onRun(() =>
@@ -2209,14 +2230,14 @@ function ChannelPicker({
         <select
           value=""
           disabled={loading || channels.length === 0}
-          aria-label="Canal"
+          aria-label={t('Canal')}
           onChange={(e) => {
             if (e.target.value === '') return
             onPick(fixture, Number(e.target.value))
             setFixture(null)
           }}
         >
-          <option value="">{loading ? 'Leyendo canales…' : 'Canal…'}</option>
+          <option value="">{loading ? t('Leyendo canales…') : t('Canal…')}</option>
           {channels
             .filter((c) => !taken.includes(`${fixture}:${c.index}`))
             .map((c) => (
@@ -2256,27 +2277,28 @@ function Audio({ onRun }: { onRun: (action: () => Promise<unknown>) => Promise<v
 
   useEffect(() => reload(), [reload])
 
-  if (devices === null) return <p className="hint">Leyendo los dispositivos…</p>
+  if (devices === null) return <p className="hint">{t('Leyendo los dispositivos…')}</p>
 
   return (
     <div className="stack">
       <article className="card">
         <header>
-          <strong>Entrada</strong>
+          <strong>{t('Entrada')}</strong>
           <span className="spacer" />
-          <span className="chip">{devices.capturing ? 'escuchando' : 'en reposo'}</span>
+          <span className="chip">{devices.capturing ? t('escuchando') : t('en reposo')}</span>
         </header>
 
         <p className="hint">
-          Por dónde escucha el widget de audio triggers. El micrófono no se abre hasta que alguien
-          lo enciende en la consola.
+          {t(
+            'Por dónde escucha el widget de audio triggers. El micrófono no se abre hasta que alguien lo enciende en la consola.',
+          )}
         </p>
 
         {devices.inputs.length === 0 ? (
-          <p className="hint">Esta máquina no tiene ninguna entrada de audio.</p>
+          <p className="hint">{t('Esta máquina no tiene ninguna entrada de audio.')}</p>
         ) : (
           <label className="field">
-            <span>Dispositivo</span>
+            <span>{t('Dispositivo')}</span>
             <select
               value={devices.selected}
               onChange={(e) => onRun(() => api.selectAudioInput(e.target.value).then(setDevices))}
@@ -2295,16 +2317,17 @@ function Audio({ onRun }: { onRun: (action: () => Promise<unknown>) => Promise<v
 
       <article className="card">
         <header>
-          <strong>Salida</strong>
+          <strong>{t('Salida')}</strong>
           <span className="spacer" />
-          <span className="chip">{devices.canPlay ? 'puede sonar' : 'no puede sonar'}</span>
+          <span className="chip">{devices.canPlay ? t('puede sonar') : t('no puede sonar')}</span>
         </header>
 
         {devices.canPlay ? (
           <>
             <p className="hint">
-              Cada función de audio elige la suya en su editor; sin elegir, suena por la del
-              sistema.
+              {t(
+                'Cada función de audio elige la suya en su editor; sin elegir, suena por la del sistema.',
+              )}
             </p>
             <ul className="channels">
               {devices.outputs.map((name) => (
@@ -2319,8 +2342,8 @@ function Audio({ onRun }: { onRun: (action: () => Promise<unknown>) => Promise<v
         )}
 
         <p className="hint">
-          Formatos que sabe leer:{' '}
-          {devices.formats.length > 0 ? devices.formats.join(' ') : 'ninguno'}
+          {t('Formatos que sabe leer:')}{' '}
+          {devices.formats.length > 0 ? devices.formats.join(' ') : t('ninguno')}
         </p>
       </article>
     </div>

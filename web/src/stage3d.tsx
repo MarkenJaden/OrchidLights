@@ -1027,7 +1027,7 @@ export function Stage3D({
       <div className="stage3d-bar">
         {/* The four cameras are one choice, drawn as one control. */}
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a flex track */}
-        <div className="segmented" role="group" aria-label="Cámara">
+        <div className="segmented" role="group" aria-label={t('Cámara')}>
           {['libre', 'top', 'front', 'lado'].map((view) => (
             <button
               key={view}
@@ -1036,12 +1036,12 @@ export function Stage3D({
               onClick={() => setCamera(view)}
             >
               {view === 'libre'
-                ? 'Libre'
+                ? t('Libre')
                 : view === 'top'
-                  ? 'Cenital'
+                  ? t('Cenital')
                   : view === 'front'
-                    ? 'Frontal'
-                    : 'Lateral'}
+                    ? t('Frontal')
+                    : t('Lateral')}
             </button>
           ))}
         </div>
@@ -1124,11 +1124,11 @@ export function Stage3D({
                 ? t('Clic en un elemento para elegirlo; Ctrl+Z deshace · Ctrl: imán · F: encuadrar')
                 : `${selectedName} · ${mode === 'translate' ? t('moviendo (R: girar)') : t('girando (G: mover)')}`
             : chosen.length > 0
-              ? `${chosen.length} elegidas: clic en el suelo para apuntarlas`
+              ? `${chosen.length} ${t('elegidas: clic en el suelo para apuntarlas')}`
               : t('Toca una lámpara para elegirla; en el suelo, apuntan todas las móviles')}
         </span>
         <label className="field">
-          <span>Calidad</span>
+          <span>{t('Calidad')}</span>
           <select
             value={quality}
             onChange={(e) => {
@@ -1136,8 +1136,8 @@ export function Stage3D({
               window.localStorage.setItem('orchid.3d', e.target.value)
             }}
           >
-            <option value="low">Ligera</option>
-            <option value="high">Alta</option>
+            <option value="low">{t('Ligera')}</option>
+            <option value="high">{t('Alta')}</option>
           </select>
         </label>
       </div>

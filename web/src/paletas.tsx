@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { type FixtureState, type PaletteState, api } from './api'
+import { t } from './i18n'
 import { Icon } from './icons'
 
 const TYPES = [
@@ -73,17 +74,17 @@ export function Palettes({
 
       <div className="fields">
         <label className="field">
-          <span>Tipo</span>
+          <span>{t('Tipo')}</span>
           <select value={type} onChange={(e) => setType(e.target.value)}>
-            {TYPES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
+            {TYPES.map((item) => (
+              <option key={item.value} value={item.value}>
+                {t(item.label)}
               </option>
             ))}
           </select>
         </label>
         <label className="field grow-field">
-          <span>Nombre</span>
+          <span>{t('Nombre')}</span>
           <input value={name} placeholder="Corporativo" onChange={(e) => setName(e.target.value)} />
         </label>
         <button
@@ -101,12 +102,12 @@ export function Palettes({
             )
           }
         >
-          Crear
+          {t('Crear')}
         </button>
       </div>
 
       {palettes.length === 0 && (
-        <p className="hint">Sin palettes: crea una y las escenas podrán referenciarla.</p>
+        <p className="hint">{t('Sin palettes: crea una y las escenas podrán referenciarla.')}</p>
       )}
 
       <ul className="channels">
@@ -128,7 +129,7 @@ export function Palettes({
               <span className="spacer" />
               <button
                 type="button"
-                aria-label={`Borrar ${palette.name}`}
+                aria-label={`${t('Borrar')} ${palette.name}`}
                 onClick={() => run(() => api.removePalette(palette.id))}
               >
                 <Icon name="close" size={18} />
@@ -161,7 +162,7 @@ function PaletteEditor({
       <div className="fields">
         {palette.type === 'Color' ? (
           <label className="field">
-            <span>Valor</span>
+            <span>{t('Valor')}</span>
             <input
               type="color"
               defaultValue={String(palette.values[0] ?? '#ffffff')}
@@ -175,7 +176,9 @@ function PaletteEditor({
             // The slot is the identity: a PanTilt palette has exactly slots 0 and 1.
             // biome-ignore lint/suspicious/noArrayIndexKey: the index is the slot
             <label className="field" key={slot}>
-              <span>Valor {slotsOf(palette.type) > 1 ? slot + 1 : ''}</span>
+              <span>
+                {t('Valor')} {slotsOf(palette.type) > 1 ? slot + 1 : ''}
+              </span>
               <input
                 type="number"
                 defaultValue={Number(palette.values[slot] ?? 0)}
@@ -191,16 +194,16 @@ function PaletteEditor({
         )}
 
         <label className="field">
-          <span>Abanico</span>
+          <span>{t('Abanico')}</span>
           <select
             value={palette.fanning.type}
             onChange={(e) =>
               onRun(() => api.patchPalette(palette.id, { fanning: { type: e.target.value } }))
             }
           >
-            {FAN_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t === 'Flat' ? 'Plano (sin abanico)' : t}
+            {FAN_TYPES.map((item) => (
+              <option key={item} value={item}>
+                {item === 'Flat' ? t('Plano (sin abanico)') : item}
               </option>
             ))}
           </select>
@@ -209,7 +212,7 @@ function PaletteEditor({
         {palette.fanning.type !== 'Flat' && (
           <>
             <label className="field">
-              <span>Reparto</span>
+              <span>{t('Reparto')}</span>
               <select
                 value={palette.fanning.layout}
                 onChange={(e) =>
@@ -224,7 +227,7 @@ function PaletteEditor({
               </select>
             </label>
             <label className="field">
-              <span>Cantidad %</span>
+              <span>{t('Cantidad %')}</span>
               <input
                 type="number"
                 min={0}
@@ -240,11 +243,11 @@ function PaletteEditor({
               />
             </label>
             <div className="field">
-              <span>Hasta</span>
+              <span>{t('Hasta')}</span>
               {palette.type === 'Color' ? (
                 <input
                   type="color"
-                  aria-label="Valor final del abanico"
+                  aria-label={t('Valor final del abanico')}
                   defaultValue={String(palette.fanning.value ?? '#000000')}
                   onBlur={(e) =>
                     onRun(() =>
@@ -255,7 +258,7 @@ function PaletteEditor({
               ) : (
                 <input
                   type="number"
-                  aria-label="Valor final del abanico"
+                  aria-label={t('Valor final del abanico')}
                   defaultValue={Number(palette.fanning.value ?? 0)}
                   onBlur={(e) =>
                     onRun(() =>
@@ -273,7 +276,7 @@ function PaletteEditor({
 
       {fixtures.length > 0 && (
         <div className="fields">
-          <fieldset className="palette-targets" aria-label="Fixtures sobre los que aplicar">
+          <fieldset className="palette-targets" aria-label={t('Fixtures sobre los que aplicar')}>
             {fixtures.map((f) => (
               <label key={f.id} className="field row-field">
                 <input
@@ -295,10 +298,12 @@ function PaletteEditor({
           <button
             type="button"
             disabled={chosen.size === 0}
-            title="Resuelve la palette sobre estos fixtures y la sujeta en la mesa viva; el volcado puede congelarla"
+            title={t(
+              'Resuelve la palette sobre estos fixtures y la sujeta en la mesa viva; el volcado puede congelarla',
+            )}
             onClick={() => onRun(() => api.applyPalette(palette.id, [...chosen]))}
           >
-            Aplicar
+            {t('Aplicar')}
           </button>
         </div>
       )}

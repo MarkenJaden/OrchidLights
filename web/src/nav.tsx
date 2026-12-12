@@ -154,13 +154,13 @@ export function Nav({
   )
 
   return (
-    <nav className="rail" aria-label="Vistas" data-collapsed={collapsed}>
+    <nav className="rail" aria-label={t('Vistas')} data-collapsed={collapsed}>
       {onCollapse !== undefined && (
         <button
           type="button"
           className="rail-toggle icon-button"
-          aria-label={collapsed ? 'Mostrar la barra lateral' : 'Plegar la barra lateral'}
-          title={collapsed ? 'Mostrar la barra lateral' : 'Plegar la barra lateral'}
+          aria-label={collapsed ? t('Mostrar la barra lateral') : t('Plegar la barra lateral')}
+          title={collapsed ? t('Mostrar la barra lateral') : t('Plegar la barra lateral')}
           onClick={onCollapse}
         >
           <Icon name="sidebar" />

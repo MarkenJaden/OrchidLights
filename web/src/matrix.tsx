@@ -12,6 +12,7 @@
  * this project exists to avoid.
  */
 
+import { t } from './i18n'
 import type { VcWidget } from './layout'
 import { Slider } from './slider'
 
@@ -35,9 +36,9 @@ export function MatrixWidget({
     return (
       <div className="widget unsupported" style={style}>
         <span>
-          {widget.caption || 'Matriz'}
+          {widget.caption || t('Matriz')}
           <br />
-          <small>sin matriz</small>
+          <small>{t('sin matriz')}</small>
         </span>
       </div>
     )
@@ -45,13 +46,13 @@ export function MatrixWidget({
 
   return (
     <div className="widget matrix" style={style}>
-      <span className="fader-caption">{widget.caption || 'Matriz'}</span>
+      <span className="fader-caption">{widget.caption || t('Matriz')}</span>
 
       <Slider
         min={0}
         max={255}
         value={value}
-        aria-label={`${widget.caption || 'Matriz'}: intensidad`}
+        aria-label={`${widget.caption || t('Matriz')}: ${t('intensidad')}`}
         onChange={(e) => widget.id !== undefined && onLevel(widget.id, Number(e.target.value))}
       />
 

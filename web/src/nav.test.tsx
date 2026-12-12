@@ -27,6 +27,7 @@ beforeEach(() => {
   /* i18n reads the language from localStorage; tests must not inherit the
      previous test's choice. */
   localStorage.clear()
+  localStorage.setItem('orchid.lang', 'es')
 })
 
 describe('which views are on offer', () => {

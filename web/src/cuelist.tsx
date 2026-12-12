@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from 'react'
 import { type FunctionState, api } from './api'
+import { t } from './i18n'
 import { Icon } from './icons'
 import type { VcWidget } from './layout'
 import { Slider } from './slider'
@@ -69,9 +70,9 @@ export function CueList({
     return (
       <div className="widget unsupported" style={style}>
         <span>
-          {widget.caption || 'Cue list'}
+          {widget.caption || t('Cue list')}
           <br />
-          <small>sin chaser</small>
+          <small>{t('sin chaser')}</small>
         </span>
       </div>
     )
@@ -90,12 +91,12 @@ export function CueList({
       data-sidefader={widget.sideFaderMode !== undefined}
     >
       <div className="cuelist-head">
-        <strong>{widget.caption || state?.name || 'Cue list'}</strong>
+        <strong>{widget.caption || state?.name || t('Cue list')}</strong>
         <span className="spacer" />
         <button
           type="button"
           className="cuelist-transport"
-          aria-label="Anterior"
+          aria-label={t('Anterior')}
           onClick={() => onCommand(chaser, 'previous')}
         >
           <Icon name="previous" />
@@ -103,7 +104,7 @@ export function CueList({
         <button
           type="button"
           className="cuelist-transport"
-          aria-label={state?.running ? 'Parar' : 'Reproducir'}
+          aria-label={state?.running ? t('Parar') : t('Reproducir')}
           aria-pressed={state?.running === true}
           onClick={() => onCommand(chaser, state?.running ? 'stop' : 'play')}
         >
@@ -112,7 +113,7 @@ export function CueList({
         <button
           type="button"
           className="cuelist-transport"
-          aria-label="Siguiente"
+          aria-label={t('Siguiente')}
           onClick={() => onCommand(chaser, 'next')}
         >
           <Icon name="next" />
@@ -122,14 +123,16 @@ export function CueList({
       {widget.sideFaderMode !== undefined && onSideFader !== undefined && (
         <label className="cuelist-sidefader">
           <span className="hint">
-            {widget.sideFaderMode === 'Crossfade' ? 'Crossfade' : 'Pasos'}
+            {widget.sideFaderMode === 'Crossfade' ? t('Crossfade') : t('Pasos')}
           </span>
           <Slider
             min={0}
             max={255}
             defaultValue={255}
             aria-label={
-              widget.sideFaderMode === 'Crossfade' ? 'Crossfade al siguiente cue' : 'Fader de pasos'
+              widget.sideFaderMode === 'Crossfade'
+                ? t('Crossfade al siguiente cue')
+                : t('Fader de pasos')
             }
             onChange={(e) =>
               onSideFader(chaser, widget.sideFaderMode as string, Number(e.target.value))
@@ -154,7 +157,9 @@ export function CueList({
         ))}
       </ol>
 
-      {steps !== null && steps.length === 0 && <p className="hint">Este chaser no tiene pasos.</p>}
+      {steps !== null && steps.length === 0 && (
+        <p className="hint">{t('Este chaser no tiene pasos.')}</p>
+      )}
     </div>
   )
 }

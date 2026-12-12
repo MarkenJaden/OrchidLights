@@ -25,9 +25,12 @@ export function Montaje({
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
   const rows: { view: View; detail: string }[] = [
-    { view: 'functions', detail: plural(counts.functions, 'función', 'funciones') },
-    { view: 'setup', detail: plural(counts.fixtures, 'fixture parcheada', 'fixtures parcheadas') },
-    { view: 'stage3d', detail: 'El rig en tres dimensiones' },
+    { view: 'functions', detail: plural(counts.functions, t('función'), t('funciones')) },
+    {
+      view: 'setup',
+      detail: plural(counts.fixtures, t('fixture parcheada'), t('fixtures parcheadas')),
+    },
+    { view: 'stage3d', detail: t('El rig en tres dimensiones') },
   ]
 
   const offered = rows.filter((row) => visible.includes(row.view))
@@ -36,7 +39,7 @@ export function Montaje({
     <section className="hub" aria-label={t('Montaje')}>
       <h1 className="screen-title">{t('Montaje')}</h1>
       {offered.length === 0 ? (
-        <p className="empty">Este dispositivo no puede montar el show.</p>
+        <p className="empty">{t('Este dispositivo no puede montar el show.')}</p>
       ) : (
         <ul className="list" data-inset="true">
           {offered.map((row) => (
