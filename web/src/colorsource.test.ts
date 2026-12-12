@@ -249,4 +249,110 @@ describe('matchColorSourceFixtures', () => {
       fallback: true,
     })
   })
+
+  it('uses synthetic Generic N Channel dimmers when daemon library omits Generic model (real daemon behavior)', async () => {
+    const realDaemonLib = {
+      manufacturers: async () => ({ manufacturers: ['Generic', 'ETC'] }),
+      models: async (mfg: string) => ({
+        models: mfg === 'Generic' ? ['Generic RGBW', 'Generic RGB', 'Generic Smoke'] : [],
+      }),
+      modes: async (_mfg: string, model: string) => {
+        if (model === 'Generic RGBW') return { modes: [{ name: 'RGBW', channels: 4 }] }
+        if (model === 'Generic RGB') return { modes: [{ name: 'RGB', channels: 3 }] }
+        throw new Error('404 Not Found')
+      },
+    }
+
+    const matched = await matchColorSourceFixtures(
+      [
+        {
+          name: 'Dimmer (Ch 1)',
+          manufacturer: 'Generic',
+          model: 'Dimmer',
+          mode: '1 Channel',
+          channels: 1,
+          universe: 1,
+          address: 1,
+          rawAddress: 1,
+        },
+        {
+          name: 'Dimmer (Ch 2)',
+          manufacturer: 'Generic',
+          model: 'Dimmer',
+          mode: '1 Channel',
+          channels: 1,
+          universe: 1,
+          address: 2,
+          rawAddress: 2,
+        },
+        {
+          name: 'Wash 1',
+          manufacturer: 'Generic',
+          model: 'LED - RGBW',
+          mode: '8 bit',
+          channels: 4,
+          universe: 1,
+          address: 21,
+          rawAddress: 21,
+        },
+        {
+          name: 'Unknown 2ch',
+          manufacturer: 'Prolight',
+          model: '150W COB CW/WW Par',
+          mode: 'Ch02',
+          channels: 2,
+          universe: 1,
+          address: 501,
+          rawAddress: 501,
+        },
+        {
+          name: 'Unknown 10ch',
+          manufacturer: 'Expolite',
+          model: 'TourLED 42cm',
+          mode: 'Tour',
+          channels: 10,
+          universe: 1,
+          address: 102,
+          rawAddress: 102,
+        },
+      ],
+      realDaemonLib,
+    )
+
+    expect(matched[0]).toMatchObject({
+      matchedManufacturer: 'Generic',
+      matchedModel: 'Generic',
+      matchedMode: '1 Channel',
+      matchedChannels: 1,
+      fallback: false,
+    })
+    expect(matched[1]).toMatchObject({
+      matchedManufacturer: 'Generic',
+      matchedModel: 'Generic',
+      matchedMode: '1 Channel',
+      matchedChannels: 1,
+      fallback: false,
+    })
+    expect(matched[2]).toMatchObject({
+      matchedManufacturer: 'Generic',
+      matchedModel: 'Generic RGBW',
+      matchedMode: 'RGBW',
+      matchedChannels: 4,
+      fallback: false,
+    })
+    expect(matched[3]).toMatchObject({
+      matchedManufacturer: 'Generic',
+      matchedModel: 'Generic',
+      matchedMode: '2 Channel',
+      matchedChannels: 2,
+      fallback: true,
+    })
+    expect(matched[4]).toMatchObject({
+      matchedManufacturer: 'Generic',
+      matchedModel: 'Generic',
+      matchedMode: '10 Channel',
+      matchedChannels: 10,
+      fallback: true,
+    })
+  })
 })

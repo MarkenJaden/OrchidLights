@@ -601,6 +601,11 @@ function bestTextMatch(needle: string, haystack: string[]): string | null {
   )
 }
 
+function syntheticGenericMode(channels: number): { name: string; channels: number } {
+  const ch = Math.min(512, Math.max(1, Math.floor(channels) || 1))
+  return { name: `${ch} Channel`, channels: ch }
+}
+
 function pickGenericModel(fx: ColorSourceFixture, genModels: string[]): string {
   if (/rgbw/i.test(fx.model) && fx.channels === 4) {
     const rgbw = genModels.find((m) => /^generic\s*rgbw$/i.test(m) || /rgbw/i.test(m))
@@ -610,7 +615,8 @@ function pickGenericModel(fx: ColorSourceFixture, genModels: string[]): string {
     const rgb = genModels.find((m) => /^generic\s*rgb$/i.test(m) || /\brgb\b/i.test(m))
     if (rgb) return rgb
   }
-  return genModels.includes('Generic') ? 'Generic' : (genModels[0] ?? 'Generic')
+  // "Generic / Generic" is synthesized on demand by the daemon (not listed in /api/v1/library/Generic).
+  return 'Generic'
 }
 
 /**
@@ -623,6 +629,7 @@ export async function matchColorSourceFixtures(
 ): Promise<MatchedColorSourceFixture[]> {
   const mfgRes = await libraryApi.manufacturers('')
   const allManufacturers = mfgRes.manufacturers
+  const genericMfg = allManufacturers.find((m) => normText(m) === 'generic') ?? 'Generic'
 
   const modelCache = new Map<string, string[]>()
   const modeCache = new Map<string, { name: string; channels: number }[]>()
@@ -644,6 +651,23 @@ export async function matchColorSourceFixtures(
     return res.modes
   }
 
+  const resolveGeneric = async (fx: ColorSourceFixture, mfgName: string) => {
+    const genModels = await getModels(mfgName)
+    let model = pickGenericModel(fx, genModels)
+    let mode: { name: string; channels: number } | null = null
+    if (model === 'Generic') {
+      mode = syntheticGenericMode(fx.channels)
+    } else {
+      const modes = await getModes(mfgName, model)
+      mode = modes.find((m) => m.channels === fx.channels) ?? null
+      if (!mode) {
+        model = 'Generic'
+        mode = syntheticGenericMode(fx.channels)
+      }
+    }
+    return { manufacturer: mfgName, model, mode }
+  }
+
   const matched: MatchedColorSourceFixture[] = []
 
   for (const fx of fixtures) {
@@ -652,34 +676,37 @@ export async function matchColorSourceFixtures(
     let matchedMode: { name: string; channels: number } | null = null
     let fallback = false
 
-    if (matchedMfg) {
+    if (matchedMfg && normText(matchedMfg) === 'generic') {
+      const resolved = await resolveGeneric(fx, matchedMfg)
+      matchedMfg = resolved.manufacturer
+      matchedModel = resolved.model
+      matchedMode = resolved.mode
+    } else if (matchedMfg) {
       const models = await getModels(matchedMfg)
-      matchedModel =
-        normText(matchedMfg) === 'generic'
-          ? pickGenericModel(fx, models)
-          : bestTextMatch(fx.model, models)
+      matchedModel = bestTextMatch(fx.model, models)
       if (matchedModel) {
         const modes = await getModes(matchedMfg, matchedModel)
+        const targetCh = Math.max(0, Math.floor(fx.channels) || 0)
         if (fx.mode) {
           const byName = modes.find((m) => normText(m.name) === normText(fx.mode))
-          if (byName) matchedMode = byName
+          if (byName && (targetCh === 0 || byName.channels === targetCh)) {
+            matchedMode = byName
+          }
         }
-        if (!matchedMode) {
-          matchedMode = modes.find((m) => m.channels === fx.channels) ?? modes[0] ?? null
+        if (!matchedMode && targetCh > 0) {
+          matchedMode = modes.find((m) => m.channels === targetCh) ?? null
+        } else if (!matchedMode && targetCh === 0) {
+          matchedMode = modes[0] ?? null
         }
       }
     }
 
     if (!matchedMfg || !matchedModel || !matchedMode) {
       fallback = true
-      matchedMfg = allManufacturers.includes('Generic')
-        ? 'Generic'
-        : (allManufacturers[0] ?? 'Generic')
-      const genModels = await getModels(matchedMfg)
-      matchedModel = pickGenericModel(fx, genModels)
-      const genModes = await getModes(matchedMfg, matchedModel)
-      matchedMode = genModes.find((m) => m.channels === fx.channels) ??
-        genModes[0] ?? { name: `${fx.channels} Channel`, channels: fx.channels }
+      const resolved = await resolveGeneric(fx, genericMfg)
+      matchedMfg = resolved.manufacturer
+      matchedModel = resolved.model
+      matchedMode = resolved.mode
     }
 
     matched.push({

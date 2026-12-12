@@ -19,6 +19,7 @@ export function ColorSourceImportModal({
   const [rows, setRows] = useState<MatchedColorSourceFixture[]>([])
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [existing, setExisting] = useState<FixtureState[]>([])
+  const [replaceExisting, setReplaceExisting] = useState(false)
   const [warnings, setWarnings] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -63,6 +64,7 @@ export function ColorSourceImportModal({
     const end = row.address + row.matchedChannels - 1
     if (start < 1 || end > 512) return true
     if (
+      !replaceExisting &&
       existing.some(
         (fx) =>
           fx.universe === row.universe &&
@@ -95,6 +97,11 @@ export function ColorSourceImportModal({
 
       await api.undoBatch('Import ColorSource patch')
       try {
+        if (replaceExisting && existing.length > 0) {
+          for (const fx of existing) {
+            await api.removeFixture(fx.id)
+          }
+        }
         while (maxUniverseId < neededMaxUniverse) {
           const added = await api.addUniverse(`Universe ${maxUniverseId + 1}`)
           maxUniverseId = Math.max(maxUniverseId + 1, added.id)
@@ -123,6 +130,7 @@ export function ColorSourceImportModal({
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
+      setExisting(await api.fixtures().catch(() => existing))
       setImporting(false)
     }
   }
@@ -163,6 +171,17 @@ export function ColorSourceImportModal({
         </p>
       ))}
       {summary && <output className="notice">{summary}</output>}
+
+      {rows.length > 0 && existing.length > 0 && (
+        <label className="dump-check">
+          <input
+            type="checkbox"
+            checked={replaceExisting}
+            onChange={(e) => setReplaceExisting(e.target.checked)}
+          />
+          <span>{`${t('Replace existing fixtures in project')} (${existing.length})`}</span>
+        </label>
+      )}
 
       {rows.length > 0 && (
         <div className="colorsource-table-wrap">
