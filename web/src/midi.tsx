@@ -89,16 +89,31 @@ export type MidiLearnTarget =
 
 type SpeedControlKind = 'tap' | 'multiply' | 'divide' | 'reset'
 
+function formatInputBadge(universe: number, channel: number): string {
+  if ((universe === 2 || universe === 3) && channel >= 128 && channel <= 255) {
+    const note = channel - 128
+    const row = Math.floor(note / 10)
+    const col = note % 10
+    if (row >= 1 && row <= 9 && col >= 1 && col <= 9) {
+      return `Pad R${row}·C${col}`
+    }
+  }
+  if (universe === 1) {
+    return `CC ${channel}`
+  }
+  return `U${universe}:Ch${channel}`
+}
+
 /** Compact overlay label shown over each console widget while MIDI Learn is active. */
 export function midiBadgeText(widget: VcWidget): string {
   if (widget.type === 'speeddial') {
     const tap = widget.speedInputs?.find((item) => item.control === 'tap')
-    if (tap) return `Tap U${tap.universe}:Ch${tap.channel}`
+    if (tap) return `Tap ${formatInputBadge(tap.universe, tap.channel)}`
     const first = widget.speedInputs?.[0]
-    if (first) return `U${first.universe}:Ch${first.channel}`
+    if (first) return formatInputBadge(first.universe, first.channel)
     return t('Unmapped')
   }
-  if (widget.input) return `U${widget.input.universe}:Ch${widget.input.channel}`
+  if (widget.input) return formatInputBadge(widget.input.universe, widget.input.channel)
   return t('Unmapped')
 }
 

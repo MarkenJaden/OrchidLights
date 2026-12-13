@@ -172,6 +172,45 @@ export function App() {
     value: number
   } | null>(null)
   const [mode, setMode] = useState<Mode>('run')
+  const bridgeSeqRef = useRef(-1)
+  useEffect(() => {
+    if (mode !== 'midi' && mode !== 'edit') return
+    let cancelled = false
+    bridgeSeqRef.current = -1
+    const learnFlag = mode === 'midi' ? '1' : '0'
+    void fetch(`http://127.0.0.1:9997/learn?active=${learnFlag}`, { method: 'POST' }).catch(
+      () => undefined,
+    )
+    const timer = window.setInterval(() => {
+      fetch('http://127.0.0.1:9997/last-midi')
+        .then((r) => (r.ok ? r.json() : null))
+        .then(
+          (d: { seq?: number; universe?: number; channel?: number; value?: number } | null) => {
+            if (cancelled || !d || typeof d.seq !== 'number') return
+            if (bridgeSeqRef.current < 0) {
+              bridgeSeqRef.current = d.seq
+              return
+            }
+            if (d.seq > bridgeSeqRef.current && d.universe !== undefined && d.channel !== undefined) {
+              bridgeSeqRef.current = d.seq
+              const next = { universe: d.universe, channel: d.channel, value: d.value ?? 127 }
+              setLastInput(next)
+              window.dispatchEvent(new CustomEvent('orchid-input', { detail: next }))
+            }
+          },
+        )
+        .catch(() => undefined)
+    }, 120)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+      if (mode === 'midi') {
+        void fetch('http://127.0.0.1:9997/learn?active=0', { method: 'POST' }).catch(
+          () => undefined,
+        )
+      }
+    }
+  }, [mode])
   const [layout, setLayout] = useState<LayoutRows | null>(null)
   const [dragging, setDragging] = useState<number | null>(null)
   /* Where the widget being dragged would land if it were let go now, and where
@@ -1060,6 +1099,7 @@ export function App() {
     async (id: number, patch: WidgetPatch) => {
       await api.editWidget(id, patch)
       await refresh()
+      void fetch('http://127.0.0.1:9997/reload', { method: 'POST' }).catch(() => undefined)
     },
     [refresh],
   )
@@ -1077,6 +1117,7 @@ export function App() {
     await api.removeWidget(selected)
     setSelected(null)
     await refresh()
+    void fetch('http://127.0.0.1:9997/reload', { method: 'POST' }).catch(() => undefined)
   }, [selected, refresh])
 
   const unidentified = useMemo(() => {
